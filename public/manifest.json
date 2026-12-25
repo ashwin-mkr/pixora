@@ -1,0 +1,16 @@
+{
+  "name": "Pixora",
+  "short_name": "Pixora",
+  "description": "Fast, Private & Free Online Image & PDF Tools. No Login Needed.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/logo.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}

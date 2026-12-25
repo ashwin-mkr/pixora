@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import { Providers } from "@/components/Providers";
+import { Header } from "@/components/Header";
+import { TrustBadge } from "@/components/TrustBadge";
+import { Footer } from "@/components/Footer";
+import { AdPlaceholder } from "@/components/AdPlaceholder";
+
+export const metadata: Metadata = {
+  title: {
+    default: "Pixora — Fast, Private & Free Online Image & PDF Tools",
+    template: "%s | Pixora",
+  },
+  description:
+    "Compress images for TNPSC/SSC, resize photos, merge PDFs, convert JPG to PDF, and remove backgrounds with free AI — 100% client-side privacy. No login needed.",
+  manifest: "/manifest.json",
+  openGraph: {
+    title: "Pixora — Free, Private Online Image & PDF Tools",
+    description:
+      "100% client-side image and PDF tools. Your files stay on your device and are never uploaded to any server.",
+    type: "website",
+    siteName: "Pixora",
+  },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body className="min-h-screen flex flex-col">
+        <Providers>
+          <Header />
+          <TrustBadge />
+          <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-6 sm:py-10">
+            <AdPlaceholder slot="header" />
+            {children}
+          </main>
+          <Footer />
+        </Providers>
+      </body>
+    </html>
+  );
+}
