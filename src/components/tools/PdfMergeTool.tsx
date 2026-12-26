@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useCallback } from "react";
-import { PDFDocument } from "pdf-lib";
 import { ArrowUp, ArrowDown, Trash2, AlertCircle, FileText } from "lucide-react";
 import { useApp } from "@/components/Providers";
 import { FileDropzone } from "@/components/FileDropzone";
@@ -46,6 +45,7 @@ export function PdfMergeTool() {
     }
     setBusy(true);
     try {
+      const { PDFDocument } = await import("pdf-lib");
       const mergedPdf = await PDFDocument.create();
       for (const f of files) {
         const bytes = await f.arrayBuffer();

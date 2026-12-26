@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import { Sparkles } from "lucide-react";
 import { useApp } from "@/components/Providers";
 import { FileDropzone } from "@/components/FileDropzone";
@@ -79,36 +79,39 @@ export function ImageCompressorTool() {
   const [quality, setQuality] = useState<number>(75);
   const [format, setFormat] = useState<OutputFormat>("image/jpeg");
   const [busy, setBusy] = useState<boolean>(false);
+  const origUrlRef = useRef<string>("");
+  const outUrlRef = useRef<string>("");
+
+  const handleFiles = useCallback((files: File[]) => {
+    const f = files[0];
+    if (!f) return;
+    if (origUrlRef.current) URL.revokeObjectURL(origUrlRef.current);
+    if (outUrlRef.current) URL.revokeObjectURL(outUrlRef.current);
+    const url = URL.createObjectURL(f);
+    origUrlRef.current = url;
+    outUrlRef.current = "";
+    setFile(f);
+    setOrigUrl(url);
+    setOutUrl("");
+    setOutBlob(null);
+  }, []);
+
+  // Only revoke active object URLs on unmount so changing outUrl never revokes origUrl
+  useEffect(() => {
+    return () => {
+      if (origUrlRef.current) URL.revokeObjectURL(origUrlRef.current);
+      if (outUrlRef.current) URL.revokeObjectURL(outUrlRef.current);
+    };
+  }, []);
 
   const loadImage = (url: string) =>
     new Promise<HTMLImageElement>((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
-      img.onerror = reject;
+      img.onerror = () =>
+        reject(new Error("Could not load image. Please re-upload and try again."));
       img.src = url;
     });
-
-  const handleFiles = useCallback(
-    (files: File[]) => {
-      const f = files[0];
-      if (!f) return;
-      if (origUrl) URL.revokeObjectURL(origUrl);
-      if (outUrl) URL.revokeObjectURL(outUrl);
-      const url = URL.createObjectURL(f);
-      setFile(f);
-      setOrigUrl(url);
-      setOutUrl("");
-      setOutBlob(null);
-    },
-    [origUrl, outUrl]
-  );
-
-  useEffect(() => {
-    return () => {
-      if (origUrl) URL.revokeObjectURL(origUrl);
-      if (outUrl) URL.revokeObjectURL(outUrl);
-    };
-  }, [origUrl, outUrl]);
 
   const runManualCompress = async () => {
     if (!origUrl) return;
@@ -128,11 +131,16 @@ export function ImageCompressorTool() {
         canvas.toBlob(res, format, quality / 100)
       );
       if (blob) {
-        if (outUrl) URL.revokeObjectURL(outUrl);
+        if (outUrlRef.current) URL.revokeObjectURL(outUrlRef.current);
+        const nextOut = URL.createObjectURL(blob);
+        outUrlRef.current = nextOut;
         setOutBlob(blob);
-        setOutUrl(URL.createObjectURL(blob));
-        showToast(t.tools.compressor.toastSuccess);
+        setOutUrl(nextOut);
+        const pct = file ? Math.max(0, Math.round((1 - blob.size / file.size) * 100)) : 0;
+        showToast(`${t.tools.compressor.toastSuccess} (${t.tools.compressor.saved} ${pct}%)`);
       }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to compress image.");
     } finally {
       setBusy(false);
     }
@@ -146,11 +154,16 @@ export function ImageCompressorTool() {
     try {
       const img = await loadImage(origUrl);
       const { blob, quality: usedQ } = await compressToTarget(img, fmt, targetKB, minKB);
-      if (outUrl) URL.revokeObjectURL(outUrl);
+      if (outUrlRef.current) URL.revokeObjectURL(outUrlRef.current);
+      const nextOut = URL.createObjectURL(blob);
+      outUrlRef.current = nextOut;
       setOutBlob(blob);
-      setOutUrl(URL.createObjectURL(blob));
+      setOutUrl(nextOut);
       setQuality(Math.round(usedQ * 100));
-      showToast(t.tools.compressor.toastSuccess);
+      const pct = file ? Math.max(0, Math.round((1 - blob.size / file.size) * 100)) : 0;
+      showToast(`${t.tools.compressor.toastSuccess} (${t.tools.compressor.saved} ${pct}%)`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to compress image.");
     } finally {
       setBusy(false);
     }
@@ -167,8 +180,10 @@ export function ImageCompressorTool() {
   };
 
   const handleReset = () => {
-    if (origUrl) URL.revokeObjectURL(origUrl);
-    if (outUrl) URL.revokeObjectURL(outUrl);
+    if (origUrlRef.current) URL.revokeObjectURL(origUrlRef.current);
+    if (outUrlRef.current) URL.revokeObjectURL(outUrlRef.current);
+    origUrlRef.current = "";
+    outUrlRef.current = "";
     setFile(null);
     setOrigUrl("");
     setOutUrl("");

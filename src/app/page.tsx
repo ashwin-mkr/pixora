@@ -8,6 +8,8 @@ import {
   Files,
   Image as ImageIcon,
   Sparkles,
+  RefreshCw,
+  QrCode,
   ArrowRight,
   ShieldCheck,
 } from "lucide-react";
@@ -57,6 +59,22 @@ export default function HomePage() {
       icon: Sparkles,
       color: "from-emerald-500 to-indigo-600",
     },
+    {
+      href: "/image-converter",
+      title: t.tools.converter.title,
+      desc: t.tools.converter.shortDesc,
+      badge: t.tools.converter.badge,
+      icon: RefreshCw,
+      color: "from-cyan-600 to-indigo-600",
+    },
+    {
+      href: "/qr-generator",
+      title: t.tools.qrGenerator.title,
+      desc: t.tools.qrGenerator.shortDesc,
+      badge: t.tools.qrGenerator.badge,
+      icon: QrCode,
+      color: "from-indigo-600 to-emerald-500",
+    },
   ];
 
   return (
@@ -87,7 +105,7 @@ export default function HomePage() {
             <Link
               key={tool.href}
               href={tool.href}
-              className="group flex flex-col justify-between p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-500 dark:hover:border-indigo-500 shadow-sm hover:shadow-md transition-all"
+              className="group flex flex-col justify-between p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-500 dark:hover:border-indigo-500 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 ease-out"
             >
               <div>
                 <div className="flex items-start justify-between gap-3 mb-4">

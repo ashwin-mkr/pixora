@@ -26,11 +26,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen flex flex-col">
+      <body className="min-h-screen flex flex-col overflow-x-hidden">
         <Providers>
           <Header />
           <TrustBadge />
-          <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-6 sm:py-10">
+          <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-6 sm:py-10 overflow-x-hidden">
             <AdPlaceholder slot="header" />
             {children}
           </main>

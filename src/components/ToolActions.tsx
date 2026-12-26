@@ -34,7 +34,7 @@ export function ToolActions({
           type="button"
           onClick={onDownload}
           disabled={downloadDisabled}
-          className="w-full sm:flex-1 min-h-[48px] px-6 py-3 rounded-xl font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm transition-colors"
+          className="w-full sm:flex-1 min-h-[48px] px-6 py-3 rounded-xl font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm transition-all"
         >
           <Download className="w-5 h-5" />
           <span>{downloadLabel || t.common.download}</span>
@@ -44,7 +44,7 @@ export function ToolActions({
       <button
         type="button"
         onClick={handleWhatsappShare}
-        className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-xl font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 flex items-center justify-center gap-2 transition-colors"
+        className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-xl font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 active:scale-[0.98] flex items-center justify-center gap-2 transition-all"
       >
         <Share2 className="w-5 h-5" />
         <span>{t.common.shareWhatsapp}</span>
@@ -53,7 +53,7 @@ export function ToolActions({
       <button
         type="button"
         onClick={onReset}
-        className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-xl font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center gap-2 transition-colors"
+        className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-xl font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.98] flex items-center justify-center gap-2 transition-all"
       >
         <RotateCcw className="w-5 h-5" />
         <span>{t.common.startOver}</span>
