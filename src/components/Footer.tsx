@@ -15,11 +15,14 @@ export function Footer() {
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600 dark:text-slate-400">
           <div className="flex items-center gap-2 font-medium">
-            <img src="/logo.webp" alt="Pixora" className="w-6 h-6 rounded object-contain" />
+            <img src="/logo.webp" alt="Resizeora" className="w-6 h-6 rounded object-contain" />
             <span>{t.common.copyright}</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link href="/blog" className="hover:text-indigo-600 dark:hover:text-indigo-400">
+              {t.nav.blog}
+            </Link>
             <Link href="/about" className="hover:text-indigo-600 dark:hover:text-indigo-400">
               {t.nav.about}
             </Link>

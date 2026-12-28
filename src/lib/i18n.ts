@@ -2,7 +2,7 @@ export type Lang = "en" | "ta";
 
 export const translations = {
   en: {
-    brandName: "Pixora",
+    brandName: "Resizeora",
     tagline: "Fast, Private & Free Online Tools. No Login Needed.",
     trustBadge: "🔒 Your files stay on your device. Never uploaded to any server.",
     heroTitle: "Free, Private Image & PDF Tools",
@@ -17,6 +17,7 @@ export const translations = {
       bgRemover: "BG Remover",
       converter: "Convert",
       qrGenerator: "QR Maker",
+      blog: "Blog",
       about: "About",
       privacy: "Privacy",
       terms: "Terms",
@@ -37,8 +38,8 @@ export const translations = {
       errorInvalidType: "Unsupported file type. Please choose a valid file.",
       errorEmptyFile: "The selected file is empty (0 bytes).",
       errorOversized: "File is too large for browser memory (max 50MB).",
-      copyright: "© 2026 Pixora. 100% Client-Side Privacy.",
-      whatsappShareText: "Check out Pixora — fast, free & 100% private online image and PDF tools! No login needed: ",
+      copyright: "© 2026 Resizeora. 100% Client-Side Privacy.",
+      whatsappShareText: "Check out Resizeora — fast, free & 100% private online image and PDF tools! No login needed: ",
     },
     tools: {
       compressor: {
@@ -161,7 +162,7 @@ export const translations = {
     },
   },
   ta: {
-    brandName: "பிக்ஸோரா",
+    brandName: "ரீசைசோரா",
     tagline: "வேகமான, பாதுகாப்பான, 100% இலவச ஆன்லைன் கருவிகள். லாகின் தேவையில்லை.",
     trustBadge: "🔒 உங்கள் ஃபைல்கள் உங்கள் போனிலேயே இருக்கும். எந்த சர்வருக்கும் போகாது.",
     heroTitle: "இலவச, பாதுகாப்பான போட்டோ & PDF கருவிகள்",
@@ -176,6 +177,7 @@ export const translations = {
       bgRemover: "BG நீக்கு",
       converter: "வடிவ மாற்றி",
       qrGenerator: "QR உருவாக்கி",
+      blog: "வலைப்பதிவு",
       about: "எங்களை பற்றி",
       privacy: "தனியுரிமை",
       terms: "விதிமுறைகள்",
@@ -196,8 +198,8 @@ export const translations = {
       errorInvalidType: "தவறான ஃபைல் வகை. சரியான ஃபைலைத் தேர்ந்தெடுக்கவும்.",
       errorEmptyFile: "தேர்ந்தெடுக்கப்பட்ட ஃபைல் காலியாக உள்ளது (0 bytes).",
       errorOversized: "ஃபைல் அளவு மிகப் பெரியது (அதிகபட்சம் 50MB).",
-      copyright: "© 2026 பிக்ஸோரா (Pixora). 100% உங்கள் சாதனத்திலேயே செயல்படும்.",
-      whatsappShareText: "பிக்ஸோரா (Pixora) — வேகமான, இலவச & பாதுகாப்பான ஆன்லைன் போட்டோ மற்றும் PDF கருவிகள்: ",
+      copyright: "© 2026 ரீசைசோரா (Resizeora). 100% உங்கள் சாதனத்திலேயே செயல்படும்.",
+      whatsappShareText: "ரீசைசோரா (Resizeora) — வேகமான, இலவச & பாதுகாப்பான ஆன்லைன் போட்டோ மற்றும் PDF கருவிகள்: ",
     },
     tools: {
       compressor: {

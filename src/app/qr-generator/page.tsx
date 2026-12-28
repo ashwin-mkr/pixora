@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description:
     "Create custom QR codes for URL, Text, WhatsApp, and Wi-Fi with gradients, dot styles, corner eyes, and center logo. Download 1024px PNG or vector SVG.",
   openGraph: {
-    title: "QR Code Generator | Pixora",
+    title: "QR Code Generator | Resizeora",
     description: "Free, 100% private QR code generator with PNG & SVG export.",
   },
 };

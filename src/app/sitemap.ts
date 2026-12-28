@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
+import { blogPosts, SITE_URL } from "@/data/blogPosts";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://pixora.in";
-  const routes = [
+  const staticRoutes = [
     "",
     "/image-compressor",
     "/image-resizer",
@@ -11,16 +11,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/jpg-to-pdf",
     "/bg-remover",
     "/qr-generator",
+    "/blog",
     "/about",
     "/privacy",
     "/terms",
     "/contact",
   ];
 
-  return routes.map((route) => ({
-    url: `${baseUrl}${route}`,
+  const staticEntries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
+    url: `${SITE_URL}${route}`,
     lastModified: new Date(),
-    changeFrequency: route === "" ? "weekly" : "monthly",
-    priority: route === "" ? 1.0 : 0.8,
+    changeFrequency: route === "" || route === "/blog" ? "weekly" : "monthly",
+    priority: route === "" ? 1.0 : route === "/blog" ? 0.9 : 0.8,
   }));
+
+  const blogEntries: MetadataRoute.Sitemap = blogPosts.map((post) => ({
+    url: `${SITE_URL}/blog/${post.slug}`,
+    lastModified: new Date(post.date),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
+  return [...staticEntries, ...blogEntries];
 }

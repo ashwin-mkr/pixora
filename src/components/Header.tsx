@@ -14,7 +14,7 @@ export function Header() {
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
           <img
             src="/logo.webp"
-            alt="Pixora Logo"
+            alt="Resizeora Logo"
             className="w-9 h-9 rounded-lg object-contain bg-slate-900/5 dark:bg-slate-800/60 p-0.5"
           />
           <div className="leading-tight">
@@ -45,6 +45,9 @@ export function Header() {
           </Link>
           <Link href="/qr-generator" className="px-2.5 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
             {t.nav.qrGenerator}
+          </Link>
+          <Link href="/blog" className="px-2.5 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            {t.nav.blog}
           </Link>
         </nav>
 

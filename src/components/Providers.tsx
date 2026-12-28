@@ -27,10 +27,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("pixora-lang") as Lang | null;
+    const savedLang = localStorage.getItem("resizeora-lang") as Lang | null;
     if (savedLang === "en" || savedLang === "ta") setLangState(savedLang);
 
-    const savedTheme = localStorage.getItem("pixora-theme") as "light" | "dark" | null;
+    const savedTheme = localStorage.getItem("resizeora-theme") as "light" | "dark" | null;
     if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
       setTheme("dark");
       document.documentElement.classList.add("dark");
@@ -39,13 +39,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
-    localStorage.setItem("pixora-lang", l);
+    localStorage.setItem("resizeora-lang", l);
   }, []);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
       const next = prev === "light" ? "dark" : "light";
-      localStorage.setItem("pixora-theme", next);
+      localStorage.setItem("resizeora-theme", next);
       document.documentElement.classList.toggle("dark", next === "dark");
       return next;
     });

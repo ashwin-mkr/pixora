@@ -69,7 +69,7 @@ export function PdfMergeTool() {
     if (!mergedUrl) return;
     const a = document.createElement("a");
     a.href = mergedUrl;
-    a.download = "merged-pixora.pdf";
+    a.download = "merged-resizeora.pdf";
     a.click();
   };
 
@@ -187,11 +187,11 @@ export function PdfMergeTool() {
         items={[
           {
             q: "Is it safe to merge private PDFs like bank statements or IDs here?",
-            a: "Yes. Pixora uses pdf-lib directly inside your browser. Your PDFs never leave your device and are never sent to any server.",
+            a: "Yes. Resizeora uses pdf-lib directly inside your browser. Your PDFs never leave your device and are never sent to any server.",
           },
           {
             q: "What if a PDF is password-protected?",
-            a: "Password-protected or corrupted PDFs cannot be merged directly. Pixora will show a friendly error message so you can remove the password first.",
+            a: "Password-protected or corrupted PDFs cannot be merged directly. Resizeora will show a friendly error message so you can remove the password first.",
           },
         ]}
       />

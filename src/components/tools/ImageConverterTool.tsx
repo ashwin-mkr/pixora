@@ -111,7 +111,7 @@ export function ImageConverterTool() {
     const base = file.name.replace(/\.[^.]+$/, "");
     const a = document.createElement("a");
     a.href = outUrl;
-    a.download = `${base}-pixora.${FORMAT_EXT[format]}`;
+    a.download = `${base}-resizeora.${FORMAT_EXT[format]}`;
     a.click();
     showToast(t.tools.converter.toastSuccess);
   };
@@ -235,7 +235,7 @@ export function ImageConverterTool() {
           },
           {
             q: "What happens to transparent areas when converting PNG to JPG?",
-            a: "Because JPG does not support transparency, Pixora automatically fills transparent areas with clean white so your image never turns black.",
+            a: "Because JPG does not support transparency, Resizeora automatically fills transparent areas with clean white so your image never turns black.",
           },
         ]}
       />

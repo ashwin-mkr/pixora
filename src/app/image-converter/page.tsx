@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description:
     "Convert JPG, PNG, WebP, and BMP images instantly in your browser. Zero uploads, live preview, and white-fill transparency for JPG.",
   openGraph: {
-    title: "Image Format Converter | Pixora",
+    title: "Image Format Converter | Resizeora",
     description: "Fast, 100% private browser-based image format converter.",
   },
 };

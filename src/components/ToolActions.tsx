@@ -22,7 +22,7 @@ export function ToolActions({
   const { t } = useApp();
 
   const handleWhatsappShare = () => {
-    const url = shareUrl || (typeof window !== "undefined" ? window.location.href : "https://pixora.in");
+    const url = shareUrl || (typeof window !== "undefined" ? window.location.href : "https://resizeora.in");
     const text = encodeURIComponent(`${t.common.whatsappShareText}${url}`);
     window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
   };

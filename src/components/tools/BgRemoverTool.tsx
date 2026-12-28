@@ -176,7 +176,7 @@ export function BgRemoverTool() {
     if (!activeColor) {
       const a = document.createElement("a");
       a.href = resultUrl;
-      a.download = `${base}-no-bg-pixora.png`;
+      a.download = `${base}-no-bg-resizeora.png`;
       a.click();
       return;
     }
@@ -193,7 +193,7 @@ export function BgRemoverTool() {
       ctx.drawImage(img, 0, 0);
       const a = document.createElement("a");
       a.href = canvas.toDataURL("image/png");
-      a.download = `${base}-pixora.png`;
+      a.download = `${base}-resizeora.png`;
       a.click();
     };
     img.src = resultUrl;
@@ -440,11 +440,11 @@ export function BgRemoverTool() {
         items={[
           {
             q: "Why does the first run take a few seconds to load?",
-            a: "Pixora runs a free, open-source AI model directly inside your browser so your photo is never uploaded to a server. After the first download, your browser caches it automatically.",
+            a: "Resizeora runs a free, open-source AI model directly inside your browser so your photo is never uploaded to a server. After the first download, your browser caches it automatically.",
           },
           {
             q: "Can I make a Passport Blue (#2563eb) background photo?",
-            a: "Yes! As soon as you upload your photo, Pixora removes the background automatically. Then click the Passport Blue swatch and download your PNG instantly.",
+            a: "Yes! As soon as you upload your photo, Resizeora removes the background automatically. Then click the Passport Blue swatch and download your PNG instantly.",
           },
         ]}
       />

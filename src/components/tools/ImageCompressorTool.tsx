@@ -175,7 +175,7 @@ export function ImageCompressorTool() {
     const base = file.name.replace(/\.[^.]+$/, "");
     const a = document.createElement("a");
     a.href = outUrl;
-    a.download = `${base}-pixora.${ext}`;
+    a.download = `${base}-resizeora.${ext}`;
     a.click();
   };
 
@@ -356,11 +356,11 @@ export function ImageCompressorTool() {
         items={[
           {
             q: "How do I compress a photo to 20KB–50KB for TNPSC or SSC?",
-            a: "Upload your photo and click the one-click 'TNPSC / SSC Photo (20KB–50KB)' button. Pixora automatically adjusts JPG quality and dimensions inside your browser to hit the exact range.",
+            a: "Upload your photo and click the one-click 'TNPSC / SSC Photo (20KB–50KB)' button. Resizeora automatically adjusts JPG quality and dimensions inside your browser to hit the exact range.",
           },
           {
             q: "Are my photos uploaded to any server?",
-            a: "No. Pixora uses HTML5 Canvas directly inside your browser. Your photos never leave your phone or computer.",
+            a: "No. Resizeora uses HTML5 Canvas directly inside your browser. Your photos never leave your phone or computer.",
           },
         ]}
       />

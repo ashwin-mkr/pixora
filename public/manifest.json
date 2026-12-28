@@ -1,6 +1,6 @@
 {
-  "name": "Pixora",
-  "short_name": "Pixora",
+  "name": "Resizeora",
+  "short_name": "Resizeora",
   "description": "Fast, Private & Free Online Image & PDF Tools. No Login Needed.",
   "start_url": "/",
   "display": "standalone",

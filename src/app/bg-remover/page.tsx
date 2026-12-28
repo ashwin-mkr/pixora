@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description:
     "Remove photo backgrounds free with browser-based AI. Replace with Transparent PNG, White, or Passport Blue (#2563eb). Zero server uploads.",
   openGraph: {
-    title: "AI Background Remover | Pixora",
+    title: "AI Background Remover | Resizeora",
     description: "Free, private AI background removal directly in your browser.",
   },
 };

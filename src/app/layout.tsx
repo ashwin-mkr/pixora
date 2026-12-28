@@ -7,19 +7,20 @@ import { Footer } from "@/components/Footer";
 import { AdPlaceholder } from "@/components/AdPlaceholder";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://pixorai-one.vercel.app"),
   title: {
-    default: "Pixora — Fast, Private & Free Online Image & PDF Tools",
-    template: "%s | Pixora",
+    default: "Resizeora — Fast, Private & Free Online Image & PDF Tools",
+    template: "%s | Resizeora",
   },
   description:
     "Compress images for TNPSC/SSC, resize photos, merge PDFs, convert JPG to PDF, and remove backgrounds with free AI — 100% client-side privacy. No login needed.",
   manifest: "/manifest.json",
   openGraph: {
-    title: "Pixora — Free, Private Online Image & PDF Tools",
+    title: "Resizeora — Free, Private Online Image & PDF Tools",
     description:
       "100% client-side image and PDF tools. Your files stay on your device and are never uploaded to any server.",
     type: "website",
-    siteName: "Pixora",
+    siteName: "Resizeora",
   },
 };
 

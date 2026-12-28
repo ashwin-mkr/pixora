@@ -23,8 +23,8 @@ interface ThemePreset {
 const THEMES: ThemePreset[] = [
   { id: "classic", label: "Classic Black", fg: "#0f172a", bg: "#ffffff", swatch: "bg-slate-900" },
   {
-    id: "pixora",
-    label: "Pixora Gradient",
+    id: "resizeora",
+    label: "Resizeora Gradient",
     fg: "#4f46e5",
     bg: "#ffffff",
     gradient: ["#4f46e5", "#10b981"],
@@ -40,8 +40,8 @@ export function QrGeneratorTool() {
   const [tab, setTab] = useState<TabType>("url");
 
   // Input values
-  const [urlValue, setUrlValue] = useState("https://pixora.in");
-  const [textValue, setTextValue] = useState("Hello from Pixora!");
+  const [urlValue, setUrlValue] = useState("https://resizeora.in");
+  const [textValue, setTextValue] = useState("Hello from Resizeora!");
   const [waPhone, setWaPhone] = useState("91");
   const [waMsg, setWaMsg] = useState("Hi!");
   const [wifiSsid, setWifiSsid] = useState("");
@@ -49,7 +49,7 @@ export function QrGeneratorTool() {
   const [wifiEnc, setWifiEnc] = useState<"WPA" | "WEP" | "nopass">("WPA");
 
   // Style values
-  const [activeTheme, setActiveTheme] = useState<string>("pixora");
+  const [activeTheme, setActiveTheme] = useState<string>("resizeora");
   const [fgColor, setFgColor] = useState("#4f46e5");
   const [bgColor, setBgColor] = useState("#ffffff");
   const [useGradient, setUseGradient] = useState(true);
@@ -63,8 +63,8 @@ export function QrGeneratorTool() {
   const logoInputRef = useRef<HTMLInputElement>(null);
 
   const qrData = useMemo(() => {
-    if (tab === "url") return urlValue.trim() || "https://pixora.in";
-    if (tab === "text") return textValue.trim() || "Pixora";
+    if (tab === "url") return urlValue.trim() || "https://resizeora.in";
+    if (tab === "text") return textValue.trim() || "Resizeora";
     if (tab === "whatsapp") {
       const phone = waPhone.replace(/\D/g, "");
       const msg = encodeURIComponent(waMsg.trim());
@@ -188,12 +188,12 @@ export function QrGeneratorTool() {
       backgroundOptions: { color: bgColor },
       imageOptions: { crossOrigin: "anonymous", margin: 16, imageSize: 0.35 },
     });
-    await exportQr.download({ name: "pixora-qr", extension: ext });
+    await exportQr.download({ name: "resizeora-qr", extension: ext });
     showToast(t.tools.qrGenerator.toastSuccess);
   };
 
   const handleWhatsappShare = () => {
-    const url = typeof window !== "undefined" ? window.location.href : "https://pixora.in/qr-generator";
+    const url = typeof window !== "undefined" ? window.location.href : "https://resizeora.in/qr-generator";
     window.open(
       `https://wa.me/?text=${encodeURIComponent(`${t.common.whatsappShareText}${url}`)}`,
       "_blank",
@@ -204,8 +204,8 @@ export function QrGeneratorTool() {
   const handleReset = () => {
     if (logoUrl) URL.revokeObjectURL(logoUrl);
     setTab("url");
-    setUrlValue("https://pixora.in");
-    setTextValue("Hello from Pixora!");
+    setUrlValue("https://resizeora.in");
+    setTextValue("Hello from Resizeora!");
     setWaPhone("91");
     setWaMsg("Hi!");
     setWifiSsid("");
@@ -540,7 +540,7 @@ export function QrGeneratorTool() {
         items={[
           {
             q: "Can I add my own shop or brand logo in the center?",
-            a: "Yes! Click 'Upload Logo' and Pixora places it cleanly inside the center of your QR code while keeping it easy to scan.",
+            a: "Yes! Click 'Upload Logo' and Resizeora places it cleanly inside the center of your QR code while keeping it easy to scan.",
           },
           {
             q: "Should I download PNG or SVG?",

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pixora.in/sitemap.xml
+Sitemap: https://pixorai-one.vercel.app/sitemap.xml

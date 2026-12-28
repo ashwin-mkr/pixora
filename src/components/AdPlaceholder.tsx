@@ -13,7 +13,7 @@ interface AdPlaceholderProps {
 export function AdPlaceholder({ slot }: AdPlaceholderProps) {
   return (
     <div
-      data-ad-slot={`pixora-${slot}`}
+      data-ad-slot={`resizeora-${slot}`}
       aria-hidden="true"
       className="hidden items-center justify-center w-full min-h-[90px] my-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs text-slate-400"
     >

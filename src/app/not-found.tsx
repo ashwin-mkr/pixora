@@ -12,7 +12,7 @@ export default function NotFound() {
         href="/"
         className="inline-flex items-center justify-center min-h-[48px] px-6 rounded-xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
       >
-        Back to Pixora Home
+        Back to Resizeora Home
       </Link>
     </div>
   );

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "Terms of service for using Pixora's free client-side image and PDF tools.",
+  description: "Terms of service for using Resizeora's free client-side image and PDF tools.",
 };
 
 export default function TermsPage() {
@@ -11,7 +11,7 @@ export default function TermsPage() {
       <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">Terms of Service</h1>
       <p className="text-sm text-slate-500">Last updated: 2026</p>
       <p>
-        Pixora provides free browser-based utilities for personal, educational, and commercial use &quot;as is&quot; without warranties of any kind.
+        Resizeora provides free browser-based utilities for personal, educational, and commercial use &quot;as is&quot; without warranties of any kind.
       </p>
       <h2 className="text-xl font-bold text-slate-900 dark:text-white">User Responsibility</h2>
       <ul className="list-disc pl-6 space-y-2">

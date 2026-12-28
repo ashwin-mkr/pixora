@@ -75,7 +75,7 @@ export function JpgToPdfTool() {
     if (!pdfUrl) return;
     const a = document.createElement("a");
     a.href = pdfUrl;
-    a.download = "images-pixora.pdf";
+    a.download = "images-resizeora.pdf";
     a.click();
   };
 
@@ -188,7 +188,7 @@ export function JpgToPdfTool() {
             a: "Yes! Select multiple JPG and PNG files, arrange their order using the Move Up / Move Down buttons, and click Create PDF.",
           },
           {
-            q: "Does Pixora add a watermark?",
+            q: "Does Resizeora add a watermark?",
             a: "Never. Your PDF is clean, watermark-free, and created 100% locally inside your browser.",
           },
         ]}
