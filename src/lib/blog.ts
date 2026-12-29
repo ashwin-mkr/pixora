@@ -4,7 +4,7 @@ import matter from "gray-matter";
 import { remark } from "remark";
 import html from "remark-html";
 
-export const SITE_URL = "https://pixorai-one.vercel.app";
+export const SITE_URL = "https://resizeora-in.vercel.app";
 
 const BLOG_DIR = path.join(process.cwd(), "src", "content", "blog");
 

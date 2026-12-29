@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pixorai-one.vercel.app/sitemap.xml
+Sitemap: https://resizeora-in.vercel.app/sitemap.xml

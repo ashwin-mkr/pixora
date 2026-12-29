@@ -7,7 +7,7 @@ import { Footer } from "@/components/Footer";
 import { AdPlaceholder } from "@/components/AdPlaceholder";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://pixorai-one.vercel.app"),
+  metadataBase: new URL("https://resizeora-in.vercel.app"),
   title: {
     default: "Resizeora — Fast, Private & Free Online Image & PDF Tools",
     template: "%s | Resizeora",
