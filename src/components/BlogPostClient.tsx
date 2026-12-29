@@ -2,12 +2,11 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Calendar, Clock, Share2, Lightbulb, ChevronRight } from "lucide-react";
-import type { BlogPost } from "@/data/blogPosts";
+import { ArrowRight, Calendar, Clock, Share2, ChevronRight } from "lucide-react";
+import type { BlogPostWithHtml } from "@/lib/blog";
 import { useApp } from "@/components/Providers";
-import { FaqAccordion } from "@/components/FaqAccordion";
 
-export function BlogPostClient({ post }: { post: BlogPost }) {
+export function BlogPostClient({ post }: { post: BlogPostWithHtml }) {
   const { lang, t } = useApp();
 
   const handleWhatsappShare = () => {
@@ -19,7 +18,10 @@ export function BlogPostClient({ post }: { post: BlogPost }) {
   return (
     <article className="max-w-3xl mx-auto">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-6">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-6"
+      >
         <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400">
           Home
         </Link>
@@ -57,54 +59,11 @@ export function BlogPostClient({ post }: { post: BlogPost }) {
         </p>
       </header>
 
-      {/* Table of Contents */}
-      {post.sections.length > 1 && (
-        <div className="mb-8 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
-            In this guide
-          </p>
-          <ul className="space-y-1.5 text-sm font-medium text-indigo-600 dark:text-indigo-400">
-            {post.sections.map((sec, idx) => (
-              <li key={sec.heading}>
-                <a href={`#sec-${idx}`} className="hover:underline">
-                  {idx + 1}. {sec.heading}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Article Body */}
-      <div className="space-y-8 text-slate-700 dark:text-slate-300 leading-relaxed">
-        {post.sections.map((sec, idx) => (
-          <section key={sec.heading} id={`sec-${idx}`} className="space-y-3 scroll-mt-24">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-              {sec.heading}
-            </h2>
-            {sec.paragraphs?.map((p) => (
-              <p key={p} className="text-sm sm:text-base">
-                {p}
-              </p>
-            ))}
-            {sec.bullets && (
-              <ul className="list-disc pl-6 space-y-2 text-sm sm:text-base">
-                {sec.bullets.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            )}
-            {sec.tip && (
-              <div className="flex items-start gap-3 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-200 text-sm">
-                <Lightbulb className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
-                <span>
-                  <strong>Pro Tip:</strong> {sec.tip}
-                </span>
-              </div>
-            )}
-          </section>
-        ))}
-      </div>
+      {/* Rendered Markdown Article Body */}
+      <div
+        className="markdown-body"
+        dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+      />
 
       {/* Related Tool CTA Box */}
       <div className="mt-10 p-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-emerald-600 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
@@ -112,9 +71,7 @@ export function BlogPostClient({ post }: { post: BlogPost }) {
           <p className="text-xs font-semibold uppercase tracking-wider text-white/80">
             Free • 100% Private
           </p>
-          <p className="text-lg font-bold mt-0.5">
-            {lang === "ta" && post.relatedToolLabelTa ? post.relatedToolLabelTa : post.relatedToolLabel}
-          </p>
+          <p className="text-lg font-bold mt-0.5">{post.relatedToolLabel}</p>
         </div>
         <Link
           href={post.relatedTool}
@@ -142,8 +99,6 @@ export function BlogPostClient({ post }: { post: BlogPost }) {
           ← Back to Blog
         </Link>
       </div>
-
-      {post.faqs && post.faqs.length > 0 && <FaqAccordion items={post.faqs} />}
     </article>
   );
 }

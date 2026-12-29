@@ -1,51 +1,18 @@
-# Resizeora Blog — Daily Posting Guide (2 Minutes)
+# Resizeora Blog — Daily Posting Guide (Markdown)
 
-Resizeora uses a **zero-backend blog system** stored in a single TypeScript file: `src/data/blogPosts.ts`. Every time you push a new post to GitHub, Vercel automatically builds the new SEO page and adds it to `/blog` and `sitemap.xml`.
+Every blog post is its own `.md` file inside `src/content/blog/`. `/blog`, `/blog/[slug]`, and `sitemap.xml` automatically pick up new `.md` files with **zero code edits**.
 
-## How to Add a New Blog Post in 2 Minutes
+## How to Add a New Post in 2 Minutes
 
-1. Open `src/data/blogPosts.ts`.
-2. Add a new object at the **top** of the `blogPosts` array (newest post appears first):
+1. Duplicate `src/content/blog/_template.md` and rename it to your URL slug, e.g.:
+   `src/content/blog/resize-photo-for-passport.md`
+   *(Any file starting with `_`, like `_template.md`, is automatically ignored by the blog.)*
+2. Edit the frontmatter at the top (`title`, `excerpt`, `category`, `date`, `readTime`, `relatedTool`, `relatedToolLabel`) and write your article in normal Markdown below `---`.
+3. Push to GitHub:
+   ```bash
+   git add src/content/blog/
+   git commit -m "Add new blog post"
+   git push origin main
+   ```
 
-```ts
-{
-  slug: "how-to-resize-photo-for-passport", // URL will be /blog/how-to-resize-photo-for-passport
-  title: "How to Resize Photo for Passport Free",
-  titleTa: "பாஸ்போர்ட் அளவுக்கு போட்டோவை மாற்றுவது எப்படி?", // Optional Tamil title
-  excerpt: "Short 1-2 sentence summary shown on the Blog card and Google search.",
-  excerptTa: "தமிழ் சுருக்கம் (விருப்பமானது).",
-  category: "Image Tools", // "Exam Tips" | "Image Tools" | "PDF Tools" | "QR Guides"
-  date: "2026-12-29", // YYYY-MM-DD
-  readTime: "3 min read",
-  relatedTool: "/image-resizer",
-  relatedToolLabel: "Open Image Resizer",
-  relatedToolLabelTa: "இமேஜ் ரீசைசரை திற",
-  sections: [
-    {
-      heading: "Step-by-Step Guide",
-      paragraphs: ["Write a short helpful intro paragraph here."],
-      bullets: [
-        "Step 1: Open Resizeora.",
-        "Step 2: Upload your photo.",
-        "Step 3: Download the result.",
-      ],
-      tip: "Optional pro tip box shown in emerald green.",
-    },
-  ],
-  faqs: [
-    {
-      q: "Is it free?",
-      a: "Yes, 100% free and private in your browser.",
-    },
-  ],
-},
-```
-
-3. Save the file and push to GitHub:
-```bash
-git add src/data/blogPosts.ts
-git commit -m "Add new blog post"
-git push origin main
-```
-
-That's it! Next.js automatically generates `/blog/<your-slug>`, its OpenGraph metadata, JSON-LD `Article` schema, and includes it inside `sitemap.xml`.
+Vercel will automatically build the new SEO page and add it to `/blog` and `sitemap.xml`.

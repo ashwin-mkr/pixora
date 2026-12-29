@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BlogListClient } from "@/components/BlogListClient";
-import { SITE_URL } from "@/data/blogPosts";
+import { getAllPosts, SITE_URL } from "@/lib/blog";
 
 export const metadata: Metadata = {
   title: "Blog — Free Image, PDF, Exam & QR Code Guides",
@@ -18,5 +18,6 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
-  return <BlogListClient />;
+  const posts = getAllPosts();
+  return <BlogListClient posts={posts} />;
 }
