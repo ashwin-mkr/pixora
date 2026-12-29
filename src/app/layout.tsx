@@ -1,10 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/Header";
 import { TrustBadge } from "@/components/TrustBadge";
 import { Footer } from "@/components/Footer";
 import { AdPlaceholder } from "@/components/AdPlaceholder";
+
+export const viewport: Viewport = {
+  themeColor: "#070b14",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://resizeora-in.vercel.app"),
@@ -14,7 +18,15 @@ export const metadata: Metadata = {
   },
   description:
     "Compress images for TNPSC/SSC, resize photos, merge PDFs, convert JPG to PDF, and remove backgrounds with free AI — 100% client-side privacy. No login needed.",
-  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    title: "Resizeora",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    icon: "/icon-192.png",
+    apple: "/icon-192.png",
+  },
   openGraph: {
     title: "Resizeora — Free, Private Online Image & PDF Tools",
     description:
