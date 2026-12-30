@@ -15,7 +15,7 @@ import { useApp } from "@/components/Providers";
 import { AdPlaceholder } from "@/components/AdPlaceholder";
 import { FaqAccordion } from "@/components/FaqAccordion";
 
-type PresetId = "tnpsc-g2" | "tnpsc-g4" | "ssc" | "rrb" | "bank" | "custom";
+type PresetId = "tnpsc" | "ssc" | "rrb" | "bank" | "custom";
 
 interface ImageSpec {
   width: number;
@@ -37,20 +37,12 @@ interface ExamPreset {
 
 const PRESETS: ExamPreset[] = [
   {
-    id: "tnpsc-g2",
-    label: "TNPSC Group 2 / 2A",
-    photo: { width: 165, height: 125, minKB: 30, maxKB: 40 },
-    sig: { width: 140, height: 60, minKB: 10, maxKB: 20 },
+    id: "tnpsc",
+    label: "TNPSC",
+    photo: { width: 130, height: 170, minKB: 20, maxKB: 50 },
+    sig: { width: 230, height: 75, minKB: 10, maxKB: 20 },
     suggestDop: true,
-    sourceNote: "Verify exact dimensions & Name/DOP rules against your latest official TNPSC Group 2/2A notification (supports 165×125 / 170×130 / 200×230 options).",
-    lastVerified: "Dec 2026",
-  },
-  {
-    id: "tnpsc-g4",
-    label: "TNPSC Group 4 / General",
-    photo: { width: 200, height: 230, minKB: 20, maxKB: 50 },
-    sig: { width: 140, height: 60, minKB: 10, maxKB: 20 },
-    sourceNote: "Verify against your latest official TNPSC Group 4 / OTR notification.",
+    sourceNote: "Verify exact dimensions and file size against the official notification you are applying for.",
     lastVerified: "Dec 2026",
   },
   {
@@ -107,6 +99,32 @@ interface DopStripOptions {
   enabled: boolean;
   name: string;
   date: string;
+  fixedStripHeight?: number;
+}
+
+function formatDateDDMMYYYY(isoOrText: string): string {
+  const m = isoOrText.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+  return isoOrText.trim();
+}
+
+function drawFittedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  cy: number,
+  maxWidth: number,
+  startSize: number,
+  minSize: number,
+  weight: string
+) {
+  let size = startSize;
+  ctx.font = `${weight} ${size}px sans-serif`;
+  while (size > minSize && ctx.measureText(text).width > maxWidth) {
+    size -= 0.5;
+    ctx.font = `${weight} ${size}px sans-serif`;
+  }
+  ctx.fillText(text, cx, cy, maxWidth);
 }
 
 function padJpegToMinBytes(jpegBytes: Uint8Array, minBytes: number): Uint8Array {
@@ -171,8 +189,13 @@ async function processCroppedToRange(
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  const showDop = Boolean(dop?.enabled && (dop.name.trim() || dop.date.trim()));
-  const stripHeight = showDop ? Math.max(24, Math.round(canvas.height * 0.19)) : 0;
+  const hasFixedStrip = Boolean(dop?.fixedStripHeight && dop.fixedStripHeight > 0);
+  const showDop = hasFixedStrip || Boolean(dop?.enabled && (dop.name.trim() || dop.date.trim()));
+  const stripHeight = hasFixedStrip
+    ? dop!.fixedStripHeight!
+    : showDop
+    ? Math.max(24, Math.round(canvas.height * 0.19))
+    : 0;
   const photoAreaHeight = canvas.height - stripHeight;
 
   const coverScale = Math.max(
@@ -194,40 +217,51 @@ async function processCroppedToRange(
   ctx.drawImage(img, dx, dy, drawW, drawH);
   ctx.restore();
 
-  // Draw Name & Date of Photo (DOP) strip cleanly on white bottom band
+  // Draw Name & Date of Photo (DOP) strip cleanly on crisp white bottom band
   if (showDop && dop) {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, photoAreaHeight, canvas.width, stripHeight);
-    ctx.fillStyle = "#e2e8f0";
+    ctx.fillStyle = "#cbd5e1";
     ctx.fillRect(0, photoAreaHeight, canvas.width, 1);
 
-    ctx.fillStyle = "#0f172a";
+    ctx.fillStyle = "#000000";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const fontSize = Math.max(8, Math.min(14, Math.round(stripHeight * 0.33)));
-    ctx.font = `700 ${fontSize}px sans-serif`;
+    const maxTextW = canvas.width - 8;
+    const nameText = dop.name.trim().toUpperCase();
+    const dateText = formatDateDDMMYYYY(dop.date);
 
-    const hasBoth = Boolean(dop.name.trim() && dop.date.trim());
-    if (hasBoth) {
-      ctx.fillText(
-        dop.name.trim().toUpperCase(),
+    if (nameText && dateText) {
+      drawFittedText(
+        ctx,
+        nameText,
         canvas.width / 2,
         photoAreaHeight + stripHeight * 0.34,
-        canvas.width - 8
+        maxTextW,
+        Math.min(12, Math.round(stripHeight * 0.28)),
+        6,
+        "700"
       );
-      ctx.font = `600 ${Math.max(7, fontSize - 1)}px sans-serif`;
-      ctx.fillText(
-        dop.date.trim(),
+      drawFittedText(
+        ctx,
+        dateText,
         canvas.width / 2,
         photoAreaHeight + stripHeight * 0.72,
-        canvas.width - 8
+        maxTextW,
+        Math.min(11, Math.round(stripHeight * 0.25)),
+        6,
+        "600"
       );
-    } else {
-      ctx.fillText(
-        (dop.name.trim() || dop.date.trim()).toUpperCase(),
+    } else if (nameText || dateText) {
+      drawFittedText(
+        ctx,
+        nameText || dateText,
         canvas.width / 2,
         photoAreaHeight + stripHeight * 0.52,
-        canvas.width - 8
+        maxTextW,
+        Math.min(12, Math.round(stripHeight * 0.28)),
+        6,
+        "700"
       );
     }
   }
@@ -423,17 +457,16 @@ function CropCard({
 }
 
 export function ExamPhotoPackTool() {
-  const { t, showToast } = useApp();
-  const [presetId, setPresetId] = useState<PresetId>("tnpsc-g2");
+  const { t, lang, showToast } = useApp();
+  const [presetId, setPresetId] = useState<PresetId>("tnpsc");
   const [signatureOnly, setSignatureOnly] = useState(false);
-  const [tnpscPhotoSize, setTnpscPhotoSize] = useState<"165x125" | "170x130" | "200x230">("165x125");
   const [customPhoto, setCustomPhoto] = useState<ImageSpec>(PRESETS[1].photo);
   const [customSig, setCustomSig] = useState<ImageSpec>(PRESETS[1].sig);
 
-  // Optional Name & Date of Photo (DOP) Strip
-  const [dopEnabled, setDopEnabled] = useState(false);
+  // Name & Date of Photo (DOP) Strip (always on for TNPSC: 130×115 photo + 130×55 strip)
+  const [dopEnabled, setDopEnabled] = useState(true);
   const [dopName, setDopName] = useState("");
-  const [dopDate, setDopDate] = useState("30/12/2026");
+  const [dopDate, setDopDate] = useState("2026-12-30");
 
   const [photoCrop, setPhotoCrop] = useState<CropState>({
     file: null,
@@ -471,16 +504,18 @@ export function ExamPhotoPackTool() {
 
   const getPhotoSpec = (): ImageSpec => {
     if (presetId === "custom") return customPhoto;
-    if (presetId === "tnpsc-g2") {
-      if (tnpscPhotoSize === "170x130") return { width: 170, height: 130, minKB: 30, maxKB: 40 };
-      if (tnpscPhotoSize === "200x230") return { width: 200, height: 230, minKB: 20, maxKB: 50 };
-      return { width: 165, height: 125, minKB: 30, maxKB: 40 };
-    }
     return activePreset.photo;
   };
 
   const photoSpec = getPhotoSpec();
   const sigSpec = presetId === "custom" ? customSig : activePreset.sig;
+  const isTnpsc = presetId === "tnpsc";
+  const photoFilename = isTnpsc
+    ? "Photograph.jpg"
+    : `${presetId}-photo-${photoSpec.width}x${photoSpec.height}.jpg`;
+  const sigFilename = isTnpsc
+    ? "Signature.jpg"
+    : `${presetId}-signature-${sigSpec.width}x${sigSpec.height}.jpg`;
 
   const selectPreset = (p: ExamPreset) => {
     setPresetId(p.id);
@@ -524,9 +559,10 @@ export function ExamPhotoPackTool() {
 
       if (!signatureOnly && photoCrop.file) {
         const pRes = await processCroppedToRange(photoCrop, photoSpec, {
-          enabled: dopEnabled,
+          enabled: isTnpsc || dopEnabled,
           name: dopName,
           date: dopDate,
+          fixedStripHeight: isTnpsc ? 55 : undefined,
         });
         setPhotoOut({ ...pRes, url: registerUrl(URL.createObjectURL(pRes.blob)) });
       } else {
@@ -552,8 +588,8 @@ export function ExamPhotoPackTool() {
     if (!photoOut || !sigOut) return;
     const JSZip = (await import("jszip")).default;
     const zip = new JSZip();
-    zip.file(`${presetId}-photo-${photoSpec.width}x${photoSpec.height}.jpg`, photoOut.blob);
-    zip.file(`${presetId}-signature-${sigSpec.width}x${sigSpec.height}.jpg`, sigOut.blob);
+    zip.file(photoFilename, photoOut.blob);
+    zip.file(sigFilename, sigOut.blob);
     const zipBlob = await zip.generateAsync({ type: "blob" });
     const zipUrl = registerUrl(URL.createObjectURL(zipBlob));
     downloadBlob(zipUrl, `resizeora-${presetId}-exam-pack.zip`);
@@ -619,30 +655,27 @@ export function ExamPhotoPackTool() {
             Last Verified: {activePreset.lastVerified}
           </span>
           <span className="hidden sm:inline text-slate-400">•</span>
-          <span>{activePreset.sourceNote}</span>
+          <span>
+            {isTnpsc
+              ? lang === "ta"
+                ? "Apply panra notification-la size-ah verify pannunga."
+                : "Verify exact dimensions and file size against the official notification you are applying for."
+              : activePreset.sourceNote}
+          </span>
         </div>
 
-        {/* TNPSC Group 2 Quick Dimension Options */}
-        {presetId === "tnpsc-g2" && (
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-semibold text-slate-500">Photo option:</span>
-            {(["165x125", "170x130", "200x230"] as const).map((sz) => (
-              <button
-                key={sz}
-                type="button"
-                onClick={() => {
-                  setTnpscPhotoSize(sz);
-                  setPhotoOut(null);
-                }}
-                className={`px-3 py-1.5 rounded-lg border font-semibold ${
-                  tnpscPhotoSize === sz
-                    ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300"
-                    : "border-slate-200 dark:border-slate-700"
-                }`}
-              >
-                {sz.replace("x", "×")} px
-              </button>
-            ))}
+        {/* TNPSC Studio Photo Warning Banner */}
+        {isTnpsc && (
+          <div
+            role="note"
+            className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-xs sm:text-sm font-medium"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+            <span>
+              {lang === "ta"
+                ? "TNPSC application-ku studio-la, notification date-ku apram edutha photo use pannunga."
+                : "For TNPSC applications, use a studio photograph taken after the official notification date."}
+            </span>
           </div>
         )}
 
@@ -726,41 +759,58 @@ export function ExamPhotoPackTool() {
             beforeLabel={t.tools.examPack.beforeLabel}
             extraFooter={
               <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-                <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={dopEnabled}
-                    onChange={(e) => {
-                      setDopEnabled(e.target.checked);
-                      setPhotoOut(null);
-                    }}
-                    className="w-4 h-4 accent-indigo-600"
-                  />
-                  <span>Add Name &amp; Date of Photo (DOP) Strip</span>
-                </label>
+                {isTnpsc ? (
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    {lang === "ta"
+                      ? "மேல் பகுதி: 130×115 px போட்டோ • கீழ் பகுதி: 130×55 px பெயர் & தேதி"
+                      : "Layout: Top 130×115 px Photo + Bottom 130×55 px Name & Date Strip"}
+                  </p>
+                ) : (
+                  <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={dopEnabled}
+                      onChange={(e) => {
+                        setDopEnabled(e.target.checked);
+                        setPhotoOut(null);
+                      }}
+                      className="w-4 h-4 accent-indigo-600"
+                    />
+                    <span>Add Name &amp; Date of Photo (DOP) Strip</span>
+                  </label>
+                )}
 
-                {dopEnabled && (
+                {(isTnpsc || dopEnabled) && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                    <input
-                      type="text"
-                      value={dopName}
-                      onChange={(e) => {
-                        setDopName(e.target.value);
-                        setPhotoOut(null);
-                      }}
-                      placeholder="Candidate Name"
-                      className="min-h-[40px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-                    />
-                    <input
-                      type="text"
-                      value={dopDate}
-                      onChange={(e) => {
-                        setDopDate(e.target.value);
-                        setPhotoOut(null);
-                      }}
-                      placeholder="DD/MM/YYYY"
-                      className="min-h-[40px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-                    />
+                    <label className="space-y-1">
+                      <span className="text-slate-500 font-medium block">
+                        {lang === "ta" ? "பெயர் (Name)" : "Name"}
+                      </span>
+                      <input
+                        type="text"
+                        value={dopName}
+                        onChange={(e) => {
+                          setDopName(e.target.value);
+                          setPhotoOut(null);
+                        }}
+                        placeholder={lang === "ta" ? "முழுப் பெயர்" : "Candidate Full Name"}
+                        className="w-full min-h-[40px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-slate-500 font-medium block">
+                        {lang === "ta" ? "போட்டோ தேதி (Photo date)" : "Photo date"}
+                      </span>
+                      <input
+                        type="date"
+                        value={dopDate}
+                        onChange={(e) => {
+                          setDopDate(e.target.value);
+                          setPhotoOut(null);
+                        }}
+                        className="w-full min-h-[40px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                      />
+                    </label>
                   </div>
                 )}
               </div>
@@ -830,7 +880,7 @@ export function ExamPhotoPackTool() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => downloadBlob(photoOut.url, `${presetId}-photo-${photoSpec.width}x${photoSpec.height}.jpg`)}
+                  onClick={() => downloadBlob(photoOut.url, photoFilename)}
                   className="w-full min-h-[44px] px-4 rounded-lg font-semibold text-sm text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2"
                 >
                   <Download className="w-4 h-4" />
@@ -856,7 +906,7 @@ export function ExamPhotoPackTool() {
               </p>
               <button
                 type="button"
-                onClick={() => downloadBlob(sigOut.url, `${presetId}-signature-${sigSpec.width}x${sigSpec.height}.jpg`)}
+                onClick={() => downloadBlob(sigOut.url, sigFilename)}
                 className="w-full min-h-[44px] px-4 rounded-lg font-semibold text-sm text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2"
               >
                 <Download className="w-4 h-4" />
