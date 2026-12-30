@@ -9,12 +9,13 @@ import {
   Share2,
   Upload,
   AlertCircle,
+  ShieldCheck,
 } from "lucide-react";
 import { useApp } from "@/components/Providers";
 import { AdPlaceholder } from "@/components/AdPlaceholder";
 import { FaqAccordion } from "@/components/FaqAccordion";
 
-type PresetId = "tnpsc" | "ssc" | "rrb" | "bank" | "custom";
+type PresetId = "tnpsc-g2" | "tnpsc-g4" | "ssc" | "rrb" | "bank" | "custom";
 
 interface ImageSpec {
   width: number;
@@ -28,38 +29,62 @@ interface ExamPreset {
   label: string;
   photo: ImageSpec;
   sig: ImageSpec;
+  defaultSigOnly?: boolean;
+  suggestDop?: boolean;
+  sourceNote: string;
+  lastVerified: string;
 }
 
 const PRESETS: ExamPreset[] = [
   {
-    id: "tnpsc",
-    label: "TNPSC",
+    id: "tnpsc-g2",
+    label: "TNPSC Group 2 / 2A",
+    photo: { width: 165, height: 125, minKB: 30, maxKB: 40 },
+    sig: { width: 140, height: 60, minKB: 10, maxKB: 20 },
+    suggestDop: true,
+    sourceNote: "Verify exact dimensions & Name/DOP rules against your latest official TNPSC Group 2/2A notification (supports 165×125 / 170×130 / 200×230 options).",
+    lastVerified: "Dec 2026",
+  },
+  {
+    id: "tnpsc-g4",
+    label: "TNPSC Group 4 / General",
     photo: { width: 200, height: 230, minKB: 20, maxKB: 50 },
     sig: { width: 140, height: 60, minKB: 10, maxKB: 20 },
+    sourceNote: "Verify against your latest official TNPSC Group 4 / OTR notification.",
+    lastVerified: "Dec 2026",
   },
   {
     id: "ssc",
-    label: "SSC",
+    label: "SSC (Signature-Only Ready)",
     photo: { width: 350, height: 450, minKB: 20, maxKB: 50 },
-    sig: { width: 140, height: 60, minKB: 10, maxKB: 20 },
+    sig: { width: 240, height: 80, minKB: 10, maxKB: 20 },
+    defaultSigOnly: true,
+    sourceNote: "SSC uses live photo capture on its portal. Signature default ~6.0×2.0 cm (240×80 px, editable). Verify against your latest official SSC notification.",
+    lastVerified: "Dec 2026",
   },
   {
     id: "rrb",
     label: "RRB",
     photo: { width: 350, height: 450, minKB: 30, maxKB: 70 },
     sig: { width: 140, height: 60, minKB: 30, maxKB: 70 },
+    sourceNote: "Verify against your latest official RRB recruitment notification.",
+    lastVerified: "Dec 2026",
   },
   {
     id: "bank",
-    label: "Bank (IBPS/SBI)",
+    label: "Bank (IBPS / SBI)",
     photo: { width: 200, height: 230, minKB: 20, maxKB: 50 },
     sig: { width: 140, height: 60, minKB: 10, maxKB: 20 },
+    sourceNote: "Verify against your latest official IBPS / SBI exam notification.",
+    lastVerified: "Dec 2026",
   },
   {
     id: "custom",
     label: "Custom",
     photo: { width: 200, height: 230, minKB: 20, maxKB: 50 },
     sig: { width: 140, height: 60, minKB: 10, maxKB: 20 },
+    sourceNote: "Enter the exact pixel dimensions and KB range listed in your exam notification.",
+    lastVerified: "User Defined",
   },
 ];
 
@@ -67,8 +92,8 @@ interface CropState {
   file: File | null;
   url: string;
   zoom: number;
-  panX: number; // -50 to 50
-  panY: number; // -50 to 50
+  panX: number;
+  panY: number;
 }
 
 interface OutputState {
@@ -78,11 +103,12 @@ interface OutputState {
   inRange: boolean;
 }
 
-/**
- * Safely pads a valid JPEG buffer with standard JPEG COM (0xFF 0xFE) comment
- * markers right after the SOI header (0xFF 0xD8) so the file stays 100% valid
- * while meeting strict exam portal minimum-KB requirements.
- */
+interface DopStripOptions {
+  enabled: boolean;
+  name: string;
+  date: string;
+}
+
 function padJpegToMinBytes(jpegBytes: Uint8Array, minBytes: number): Uint8Array {
   if (jpegBytes.length >= minBytes) return jpegBytes;
   if (jpegBytes.length < 2 || jpegBytes[0] !== 0xff || jpegBytes[1] !== 0xd8) {
@@ -93,10 +119,8 @@ function padJpegToMinBytes(jpegBytes: Uint8Array, minBytes: number): Uint8Array 
   const chunks: Uint8Array[] = [];
 
   while (needed > 0) {
-    // Each COM marker has 4 bytes overhead: FF FE len_hi len_lo
     if (needed <= 4) {
-      const seg = new Uint8Array([0xff, 0xfe, 0x00, 0x02]);
-      chunks.push(seg);
+      chunks.push(new Uint8Array([0xff, 0xfe, 0x00, 0x02]));
       break;
     }
     const payloadLen = Math.min(60000, needed - 4);
@@ -106,14 +130,14 @@ function padJpegToMinBytes(jpegBytes: Uint8Array, minBytes: number): Uint8Array 
     seg[1] = 0xfe;
     seg[2] = (lengthField >> 8) & 0xff;
     seg[3] = lengthField & 0xff;
-    seg.fill(0x20, 4); // spaces
+    seg.fill(0x20, 4);
     chunks.push(seg);
     needed -= seg.length;
   }
 
   const totalExtra = chunks.reduce((acc, c) => acc + c.length, 0);
   const out = new Uint8Array(jpegBytes.length + totalExtra);
-  out.set(jpegBytes.subarray(0, 2), 0); // SOI
+  out.set(jpegBytes.subarray(0, 2), 0);
   let offset = 2;
   for (const c of chunks) {
     out.set(c, offset);
@@ -134,7 +158,8 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 
 async function processCroppedToRange(
   crop: CropState,
-  spec: ImageSpec
+  spec: ImageSpec,
+  dop?: DopStripOptions
 ): Promise<{ blob: Blob; sizeKB: number; inRange: boolean }> {
   const img = await loadImage(crop.url);
   const canvas = document.createElement("canvas");
@@ -143,21 +168,69 @@ async function processCroppedToRange(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas unavailable.");
 
-  // Fill pure white background for exam uploads
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Compute "cover" scale then apply user zoom & pan
-  const coverScale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+  const showDop = Boolean(dop?.enabled && (dop.name.trim() || dop.date.trim()));
+  const stripHeight = showDop ? Math.max(24, Math.round(canvas.height * 0.19)) : 0;
+  const photoAreaHeight = canvas.height - stripHeight;
+
+  const coverScale = Math.max(
+    canvas.width / img.naturalWidth,
+    photoAreaHeight / img.naturalHeight
+  );
   const scale = coverScale * crop.zoom;
   const drawW = img.naturalWidth * scale;
   const drawH = img.naturalHeight * scale;
   const maxOffsetX = Math.max(0, (drawW - canvas.width) / 2);
-  const maxOffsetY = Math.max(0, (drawH - canvas.height) / 2);
+  const maxOffsetY = Math.max(0, (drawH - photoAreaHeight) / 2);
   const dx = (canvas.width - drawW) / 2 + (crop.panX / 50) * maxOffsetX;
-  const dy = (canvas.height - drawH) / 2 + (crop.panY / 50) * maxOffsetY;
+  const dy = (photoAreaHeight - drawH) / 2 + (crop.panY / 50) * maxOffsetY;
 
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, canvas.width, photoAreaHeight);
+  ctx.clip();
   ctx.drawImage(img, dx, dy, drawW, drawH);
+  ctx.restore();
+
+  // Draw Name & Date of Photo (DOP) strip cleanly on white bottom band
+  if (showDop && dop) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, photoAreaHeight, canvas.width, stripHeight);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(0, photoAreaHeight, canvas.width, 1);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const fontSize = Math.max(8, Math.min(14, Math.round(stripHeight * 0.33)));
+    ctx.font = `700 ${fontSize}px sans-serif`;
+
+    const hasBoth = Boolean(dop.name.trim() && dop.date.trim());
+    if (hasBoth) {
+      ctx.fillText(
+        dop.name.trim().toUpperCase(),
+        canvas.width / 2,
+        photoAreaHeight + stripHeight * 0.34,
+        canvas.width - 8
+      );
+      ctx.font = `600 ${Math.max(7, fontSize - 1)}px sans-serif`;
+      ctx.fillText(
+        dop.date.trim(),
+        canvas.width / 2,
+        photoAreaHeight + stripHeight * 0.72,
+        canvas.width - 8
+      );
+    } else {
+      ctx.fillText(
+        (dop.name.trim() || dop.date.trim()).toUpperCase(),
+        canvas.width / 2,
+        photoAreaHeight + stripHeight * 0.52,
+        canvas.width - 8
+      );
+    }
+  }
 
   const minBytes = Math.round(spec.minKB * 1024);
   const maxBytes = Math.round(spec.maxKB * 1024);
@@ -171,7 +244,6 @@ async function processCroppedToRange(
       );
     });
 
-  // 1. Start high; if above maxKB, step down quality until it fits
   let bestBlob = await encode(0.95);
   if (bestBlob.size > maxBytes) {
     let q = 0.9;
@@ -183,7 +255,6 @@ async function processCroppedToRange(
     }
   }
 
-  // 2. If below minKB, raise quality first; if still below, safely pad JPEG COM header
   if (bestBlob.size < minBytes) {
     const highBlob = await encode(1.0);
     if (highBlob.size <= maxBytes) bestBlob = highBlob;
@@ -214,6 +285,7 @@ function CropCard({
   posXLabel,
   posYLabel,
   beforeLabel,
+  extraFooter,
 }: {
   title: string;
   spec: ImageSpec;
@@ -226,6 +298,7 @@ function CropCard({
   posXLabel: string;
   posYLabel: string;
   beforeLabel: string;
+  extraFooter?: React.ReactNode;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const aspectRatio = `${spec.width} / ${spec.height}`;
@@ -343,15 +416,24 @@ function CropCard({
           </button>
         </div>
       )}
+
+      {extraFooter}
     </div>
   );
 }
 
 export function ExamPhotoPackTool() {
   const { t, showToast } = useApp();
-  const [presetId, setPresetId] = useState<PresetId>("tnpsc");
-  const [customPhoto, setCustomPhoto] = useState<ImageSpec>(PRESETS[0].photo);
-  const [customSig, setCustomSig] = useState<ImageSpec>(PRESETS[0].sig);
+  const [presetId, setPresetId] = useState<PresetId>("tnpsc-g2");
+  const [signatureOnly, setSignatureOnly] = useState(false);
+  const [tnpscPhotoSize, setTnpscPhotoSize] = useState<"165x125" | "170x130" | "200x230">("165x125");
+  const [customPhoto, setCustomPhoto] = useState<ImageSpec>(PRESETS[1].photo);
+  const [customSig, setCustomSig] = useState<ImageSpec>(PRESETS[1].sig);
+
+  // Optional Name & Date of Photo (DOP) Strip
+  const [dopEnabled, setDopEnabled] = useState(false);
+  const [dopName, setDopName] = useState("");
+  const [dopDate, setDopDate] = useState("30/12/2026");
 
   const [photoCrop, setPhotoCrop] = useState<CropState>({
     file: null,
@@ -386,8 +468,28 @@ export function ExamPhotoPackTool() {
   }, []);
 
   const activePreset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
-  const photoSpec = presetId === "custom" ? customPhoto : activePreset.photo;
+
+  const getPhotoSpec = (): ImageSpec => {
+    if (presetId === "custom") return customPhoto;
+    if (presetId === "tnpsc-g2") {
+      if (tnpscPhotoSize === "170x130") return { width: 170, height: 130, minKB: 30, maxKB: 40 };
+      if (tnpscPhotoSize === "200x230") return { width: 200, height: 230, minKB: 20, maxKB: 50 };
+      return { width: 165, height: 125, minKB: 30, maxKB: 40 };
+    }
+    return activePreset.photo;
+  };
+
+  const photoSpec = getPhotoSpec();
   const sigSpec = presetId === "custom" ? customSig : activePreset.sig;
+
+  const selectPreset = (p: ExamPreset) => {
+    setPresetId(p.id);
+    setSignatureOnly(Boolean(p.defaultSigOnly));
+    setDopEnabled(Boolean(p.suggestDop));
+    setPhotoOut(null);
+    setSigOut(null);
+    setError(null);
+  };
 
   const handleUpload = (kind: "photo" | "sig", file: File) => {
     if (file.size === 0) {
@@ -407,20 +509,30 @@ export function ExamPhotoPackTool() {
 
   const handleGenerate = async () => {
     setError(null);
-    if (!photoCrop.file || !sigCrop.file) {
+    if (!sigCrop.file) {
+      setError("Please upload your signature image first.");
+      return;
+    }
+    if (!signatureOnly && !photoCrop.file) {
       setError("Please upload both a passport photo and a signature image first.");
       return;
     }
     setBusy(true);
     try {
-      const [pRes, sRes] = await Promise.all([
-        processCroppedToRange(photoCrop, photoSpec),
-        processCroppedToRange(sigCrop, sigSpec),
-      ]);
-      const pUrl = registerUrl(URL.createObjectURL(pRes.blob));
-      const sUrl = registerUrl(URL.createObjectURL(sRes.blob));
-      setPhotoOut({ ...pRes, url: pUrl });
-      setSigOut({ ...sRes, url: sUrl });
+      const sRes = await processCroppedToRange(sigCrop, sigSpec);
+      setSigOut({ ...sRes, url: registerUrl(URL.createObjectURL(sRes.blob)) });
+
+      if (!signatureOnly && photoCrop.file) {
+        const pRes = await processCroppedToRange(photoCrop, photoSpec, {
+          enabled: dopEnabled,
+          name: dopName,
+          date: dopDate,
+        });
+        setPhotoOut({ ...pRes, url: registerUrl(URL.createObjectURL(pRes.blob)) });
+      } else {
+        setPhotoOut(null);
+      }
+
       showToast(t.tools.examPack.toastSuccess);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to generate exam pack.");
@@ -456,7 +568,10 @@ export function ExamPhotoPackTool() {
   };
 
   const handleWhatsappShare = () => {
-    const url = typeof window !== "undefined" ? window.location.href : "https://resizeora-in.vercel.app/exam-photo-pack";
+    const url =
+      typeof window !== "undefined"
+        ? window.location.href
+        : "https://resizeora-in.vercel.app/exam-photo-pack";
     window.open(
       `https://wa.me/?text=${encodeURIComponent(`${t.common.whatsappShareText}${url}`)}`,
       "_blank",
@@ -466,7 +581,6 @@ export function ExamPhotoPackTool() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-8">
-      {/* Page Heading */}
       <div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
           {t.tools.examPack.title}
@@ -486,11 +600,7 @@ export function ExamPhotoPackTool() {
             <button
               key={p.id}
               type="button"
-              onClick={() => {
-                setPresetId(p.id);
-                setPhotoOut(null);
-                setSigOut(null);
-              }}
+              onClick={() => selectPreset(p)}
               className={`min-h-[42px] px-4 rounded-lg text-sm font-semibold border transition-all active:scale-[0.98] ${
                 presetId === p.id
                   ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
@@ -501,6 +611,56 @@ export function ExamPhotoPackTool() {
             </button>
           ))}
         </div>
+
+        {/* Official Source / Last Verified Note */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
+            <ShieldCheck className="w-4 h-4" />
+            Last Verified: {activePreset.lastVerified}
+          </span>
+          <span className="hidden sm:inline text-slate-400">•</span>
+          <span>{activePreset.sourceNote}</span>
+        </div>
+
+        {/* TNPSC Group 2 Quick Dimension Options */}
+        {presetId === "tnpsc-g2" && (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-semibold text-slate-500">Photo option:</span>
+            {(["165x125", "170x130", "200x230"] as const).map((sz) => (
+              <button
+                key={sz}
+                type="button"
+                onClick={() => {
+                  setTnpscPhotoSize(sz);
+                  setPhotoOut(null);
+                }}
+                className={`px-3 py-1.5 rounded-lg border font-semibold ${
+                  tnpscPhotoSize === sz
+                    ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300"
+                    : "border-slate-200 dark:border-slate-700"
+                }`}
+              >
+                {sz.replace("x", "×")} px
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* SSC Signature-Only Toggle */}
+        {presetId === "ssc" && (
+          <label className="inline-flex items-center gap-2.5 text-sm font-medium cursor-pointer pt-1">
+            <input
+              type="checkbox"
+              checked={signatureOnly}
+              onChange={(e) => {
+                setSignatureOnly(e.target.checked);
+                setPhotoOut(null);
+              }}
+              className="w-4 h-4 accent-indigo-600"
+            />
+            <span>Signature-Only Mode (SSC uses live photo capture)</span>
+          </label>
+        )}
 
         {presetId === "custom" && (
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -547,23 +707,66 @@ export function ExamPhotoPackTool() {
       </div>
 
       {/* Upload & Crop Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <CropCard
-          title={t.tools.examPack.photoLabel}
-          spec={photoSpec}
-          crop={photoCrop}
-          uploadLabel={t.tools.examPack.uploadPhoto}
-          onUpload={(f) => handleUpload("photo", f)}
-          onChange={(next) => {
-            setPhotoCrop((prev) => ({ ...prev, ...next }));
-            setPhotoOut(null);
-          }}
-          cropHint={t.tools.examPack.cropHint}
-          zoomLabel={t.tools.examPack.zoomLabel}
-          posXLabel={t.tools.examPack.posXLabel}
-          posYLabel={t.tools.examPack.posYLabel}
-          beforeLabel={t.tools.examPack.beforeLabel}
-        />
+      <div className={`grid grid-cols-1 ${signatureOnly ? "max-w-xl mx-auto" : "md:grid-cols-2"} gap-6`}>
+        {!signatureOnly && (
+          <CropCard
+            title={t.tools.examPack.photoLabel}
+            spec={photoSpec}
+            crop={photoCrop}
+            uploadLabel={t.tools.examPack.uploadPhoto}
+            onUpload={(f) => handleUpload("photo", f)}
+            onChange={(next) => {
+              setPhotoCrop((prev) => ({ ...prev, ...next }));
+              setPhotoOut(null);
+            }}
+            cropHint={t.tools.examPack.cropHint}
+            zoomLabel={t.tools.examPack.zoomLabel}
+            posXLabel={t.tools.examPack.posXLabel}
+            posYLabel={t.tools.examPack.posYLabel}
+            beforeLabel={t.tools.examPack.beforeLabel}
+            extraFooter={
+              <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={dopEnabled}
+                    onChange={(e) => {
+                      setDopEnabled(e.target.checked);
+                      setPhotoOut(null);
+                    }}
+                    className="w-4 h-4 accent-indigo-600"
+                  />
+                  <span>Add Name &amp; Date of Photo (DOP) Strip</span>
+                </label>
+
+                {dopEnabled && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    <input
+                      type="text"
+                      value={dopName}
+                      onChange={(e) => {
+                        setDopName(e.target.value);
+                        setPhotoOut(null);
+                      }}
+                      placeholder="Candidate Name"
+                      className="min-h-[40px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                    />
+                    <input
+                      type="text"
+                      value={dopDate}
+                      onChange={(e) => {
+                        setDopDate(e.target.value);
+                        setPhotoOut(null);
+                      }}
+                      placeholder="DD/MM/YYYY"
+                      className="min-h-[40px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                    />
+                  </div>
+                )}
+              </div>
+            }
+          />
+        )}
 
         <CropCard
           title={t.tools.examPack.sigLabel}
@@ -593,93 +796,86 @@ export function ExamPhotoPackTool() {
         </div>
       )}
 
-      {/* Primary Generate Button */}
       <button
         type="button"
-        disabled={busy || !photoCrop.file || !sigCrop.file}
+        disabled={busy || !sigCrop.file || (!signatureOnly && !photoCrop.file)}
         onClick={() => void handleGenerate()}
         className="w-full min-h-[52px] px-6 rounded-xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all"
       >
-        {busy ? t.tools.examPack.generating : t.tools.examPack.generateBtn}
+        {busy
+          ? t.tools.examPack.generating
+          : signatureOnly
+          ? "Generate Signature JPG"
+          : t.tools.examPack.generateBtn}
       </button>
 
-      {/* Results & Downloads */}
-      {photoOut && sigOut && (
+      {sigOut && (signatureOnly || photoOut) && (
         <div className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] shadow-sm space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {[
-              {
-                label: t.tools.examPack.photoLabel,
-                origSize: photoCrop.file ? photoCrop.file.size / 1024 : 0,
-                out: photoOut,
-                spec: photoSpec,
-                dlLabel: t.tools.examPack.downloadPhoto,
-                filename: `${presetId}-photo-${photoSpec.width}x${photoSpec.height}.jpg`,
-              },
-              {
-                label: t.tools.examPack.sigLabel,
-                origSize: sigCrop.file ? sigCrop.file.size / 1024 : 0,
-                out: sigOut,
-                spec: sigSpec,
-                dlLabel: t.tools.examPack.downloadSig,
-                filename: `${presetId}-signature-${sigSpec.width}x${sigSpec.height}.jpg`,
-              },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 space-y-3"
-              >
+          <div className={`grid grid-cols-1 ${photoOut && !signatureOnly ? "md:grid-cols-2" : "max-w-md mx-auto"} gap-6`}>
+            {photoOut && !signatureOnly && (
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-sm">{item.label}</span>
-                  <span
-                    className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                      item.out.inRange
-                        ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300"
-                        : "bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300"
-                    }`}
-                  >
+                  <span className="font-bold text-sm">{t.tools.examPack.photoLabel}</span>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    {item.out.sizeKB} KB {item.out.inRange ? "✓" : ""}
+                    {photoOut.sizeKB} KB {photoOut.inRange ? "✓" : ""}
                   </span>
                 </div>
-
                 <div className="flex justify-center p-3 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <img
-                    src={item.out.url}
-                    alt={item.label}
-                    className="max-h-40 object-contain"
-                  />
+                  <img src={photoOut.url} alt="Processed Photo" className="max-h-40 object-contain" />
                 </div>
-
                 <p className="text-xs text-slate-500">
-                  {t.tools.examPack.beforeLabel}: {item.origSize.toFixed(1)} KB →{" "}
-                  <strong>
-                    {t.tools.examPack.afterLabel}: {item.out.sizeKB} KB
-                  </strong>{" "}
-                  ({item.spec.minKB}–{item.spec.maxKB} KB)
+                  {t.tools.examPack.beforeLabel}: {photoCrop.file ? (photoCrop.file.size / 1024).toFixed(1) : "0"} KB →{" "}
+                  <strong>{photoOut.sizeKB} KB</strong> ({photoSpec.minKB}–{photoSpec.maxKB} KB)
                 </p>
-
                 <button
                   type="button"
-                  onClick={() => downloadBlob(item.out.url, item.filename)}
+                  onClick={() => downloadBlob(photoOut.url, `${presetId}-photo-${photoSpec.width}x${photoSpec.height}.jpg`)}
                   className="w-full min-h-[44px] px-4 rounded-lg font-semibold text-sm text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2"
                 >
                   <Download className="w-4 h-4" />
-                  <span>{item.dlLabel}</span>
+                  <span>{t.tools.examPack.downloadPhoto}</span>
                 </button>
               </div>
-            ))}
+            )}
+
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-sm">{t.tools.examPack.sigLabel}</span>
+                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  {sigOut.sizeKB} KB {sigOut.inRange ? "✓" : ""}
+                </span>
+              </div>
+              <div className="flex justify-center p-3 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <img src={sigOut.url} alt="Processed Signature" className="max-h-40 object-contain" />
+              </div>
+              <p className="text-xs text-slate-500">
+                {t.tools.examPack.beforeLabel}: {sigCrop.file ? (sigCrop.file.size / 1024).toFixed(1) : "0"} KB →{" "}
+                <strong>{sigOut.sizeKB} KB</strong> ({sigSpec.minKB}–{sigSpec.maxKB} KB)
+              </p>
+              <button
+                type="button"
+                onClick={() => downloadBlob(sigOut.url, `${presetId}-signature-${sigSpec.width}x${sigSpec.height}.jpg`)}
+                className="w-full min-h-[44px] px-4 rounded-lg font-semibold text-sm text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2"
+              >
+                <Download className="w-4 h-4" />
+                <span>{t.tools.examPack.downloadSig}</span>
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              type="button"
-              onClick={() => void handleDownloadZip()}
-              className="w-full sm:flex-1 min-h-[48px] px-6 rounded-xl font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 shadow-sm"
-            >
-              <FolderArchive className="w-5 h-5" />
-              <span>{t.tools.examPack.downloadZip}</span>
-            </button>
+            {photoOut && !signatureOnly && (
+              <button
+                type="button"
+                onClick={() => void handleDownloadZip()}
+                className="w-full sm:flex-1 min-h-[48px] px-6 rounded-xl font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 shadow-sm"
+              >
+                <FolderArchive className="w-5 h-5" />
+                <span>{t.tools.examPack.downloadZip}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={handleWhatsappShare}
@@ -702,7 +898,6 @@ export function ExamPhotoPackTool() {
 
       <AdPlaceholder slot="below-tool" />
 
-      {/* Help Section */}
       <section className="p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] space-y-4">
         <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
           {t.tools.examPack.helpTitle}
@@ -717,16 +912,16 @@ export function ExamPhotoPackTool() {
       <FaqAccordion
         items={[
           {
+            q: "Why does SSC have a Signature-Only mode?",
+            a: "SSC portals capture a live photograph via webcam or mobile app, so most candidates only need to resize and compress their signature to 10KB–20KB JPG.",
+          },
+          {
+            q: "Can I add my Name and Date of Photo (DOP) strip?",
+            a: "Yes! Toggle 'Add Name & Date of Photo (DOP) Strip' under the photo cropper to print your Name and Date neatly on a white bar along the bottom edge.",
+          },
+          {
             q: "Are my exam photo and signature uploaded to any server?",
-            a: "No. Everything runs 100% locally inside your browser. Your personal documents never leave your phone or computer.",
-          },
-          {
-            q: "What if my signature image is too small (under 10KB)?",
-            a: "Resizeora automatically increases JPEG quality and, if needed, adds a standard valid JPEG comment header so the file size lands safely inside 10KB–20KB without distorting your signature.",
-          },
-          {
-            q: "Can I use this for IBPS, SBI, RRB, and SSC?",
-            a: "Yes! One-click presets are included for TNPSC, SSC, RRB, and Bank (IBPS/SBI), plus a Custom mode for any other exam portal.",
+            a: "No. Everything runs 100% locally inside your browser. Your personal documents never leave your device.",
           },
         ]}
       />

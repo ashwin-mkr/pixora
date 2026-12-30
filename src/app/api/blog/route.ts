@@ -19,6 +19,12 @@ function escapeYaml(val: string): string {
 }
 
 export async function POST(req: Request) {
+  if (process.env.NODE_ENV !== "development") {
+    return NextResponse.json(
+      { error: "Blog publishing API is disabled in production." },
+      { status: 403 }
+    );
+  }
   try {
     const body = await req.json();
     const title = String(body.title || "").trim();

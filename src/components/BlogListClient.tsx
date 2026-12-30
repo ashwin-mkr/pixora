@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Calendar, Clock, PenLine } from "lucide-react";
+import { ArrowRight, Calendar, Clock } from "lucide-react";
 import type { BlogPostMeta } from "@/lib/blog";
 import { useApp } from "@/components/Providers";
 
@@ -22,15 +22,6 @@ export function BlogListClient({ posts }: { posts: BlogPostMeta[] }) {
             ? "TNPSC/SSC தேர்வு வழிகாட்டிகள், போட்டோ, PDF மற்றும் QR கோட் குறிப்புகள்."
             : "Practical guides for TNPSC/SSC exam uploads, image editing, private PDF tools, and custom QR codes."}
         </p>
-        <div className="mt-5">
-          <Link
-            href="/blog/write"
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-sm"
-          >
-            <PenLine className="w-4 h-4" />
-            <span>{lang === "ta" ? "+ புதிய பதிவு எழுது" : "Write New Post"}</span>
-          </Link>
-        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
