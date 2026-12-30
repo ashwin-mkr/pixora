@@ -23,6 +23,13 @@ export function FileDropzone({
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isTouch, setIsTouch] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setIsTouch(window.matchMedia("(pointer: coarse)").matches);
+    }
+  }, []);
 
   const allowedTypes = accept.split(",").map((s) => s.trim().toLowerCase());
 
@@ -114,7 +121,7 @@ export function FileDropzone({
         </div>
         <p className="font-semibold text-base sm:text-lg">{label || t.common.dropzoneTitle}</p>
         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-          {t.common.dropzoneHint}
+          {isTouch ? "Tap to choose from gallery / files" : t.common.dropzoneHint}
         </p>
       </div>
 

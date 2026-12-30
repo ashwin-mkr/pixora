@@ -12,6 +12,7 @@ export function PdfMergeTool() {
   const { t, showToast } = useApp();
   const [files, setFiles] = useState<File[]>([]);
   const [mergedUrl, setMergedUrl] = useState<string>("");
+  const [outputInfo, setOutputInfo] = useState<{ pages: number; sizeKB: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,9 +55,11 @@ export function PdfMergeTool() {
         copied.forEach((p) => mergedPdf.addPage(p));
       }
       const outBytes = await mergedPdf.save();
+      const totalPages = mergedPdf.getPageCount();
       const blob = new Blob([outBytes.buffer as ArrayBuffer], { type: "application/pdf" });
       if (mergedUrl) URL.revokeObjectURL(mergedUrl);
       setMergedUrl(URL.createObjectURL(blob));
+      setOutputInfo({ pages: totalPages, sizeKB: (blob.size / 1024).toFixed(1) });
       showToast(t.tools.pdfMerge.toastSuccess);
     } catch {
       setError(t.tools.pdfMerge.corruptError);
@@ -77,6 +80,7 @@ export function PdfMergeTool() {
     if (mergedUrl) URL.revokeObjectURL(mergedUrl);
     setFiles([]);
     setMergedUrl("");
+    setOutputInfo(null);
     setError(null);
   };
 
@@ -135,29 +139,29 @@ export function PdfMergeTool() {
                     type="button"
                     onClick={() => moveItem(idx, -1)}
                     disabled={idx === 0}
-                    className="flex-1 sm:flex-none min-h-[44px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-35 inline-flex items-center justify-center gap-1 text-xs font-semibold"
+                    className="flex-1 sm:flex-none min-h-[44px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-35 inline-flex items-center justify-center gap-1 text-xs font-semibold whitespace-nowrap"
                     aria-label={t.common.moveUp}
                   >
-                    <ArrowUp className="w-4 h-4" />
-                    <span className="sm:hidden">{t.common.moveUp}</span>
+                    <ArrowUp className="w-4 h-4 shrink-0" />
+                    <span className="sm:hidden">Up</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => moveItem(idx, 1)}
                     disabled={idx === files.length - 1}
-                    className="flex-1 sm:flex-none min-h-[44px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-35 inline-flex items-center justify-center gap-1 text-xs font-semibold"
+                    className="flex-1 sm:flex-none min-h-[44px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-35 inline-flex items-center justify-center gap-1 text-xs font-semibold whitespace-nowrap"
                     aria-label={t.common.moveDown}
                   >
-                    <ArrowDown className="w-4 h-4" />
-                    <span className="sm:hidden">{t.common.moveDown}</span>
+                    <ArrowDown className="w-4 h-4 shrink-0" />
+                    <span className="sm:hidden">Down</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => removeItem(idx)}
-                    className="flex-1 sm:flex-none min-h-[44px] px-3 rounded-lg border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 inline-flex items-center justify-center gap-1 text-xs font-semibold"
+                    className="flex-1 sm:flex-none min-h-[44px] px-3 rounded-lg border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 inline-flex items-center justify-center gap-1 text-xs font-semibold whitespace-nowrap"
                     aria-label={t.common.remove}
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-4 h-4 shrink-0" />
                     <span className="sm:hidden">{t.common.remove}</span>
                   </button>
                 </div>
@@ -174,10 +178,15 @@ export function PdfMergeTool() {
             {busy ? t.common.processing : t.tools.pdfMerge.mergeBtn}
           </button>
 
-          <ToolActions
-            onDownload={mergedUrl ? handleDownload : undefined}
-            onReset={handleReset}
-          />
+          {mergedUrl && outputInfo && (
+            <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-sm font-medium text-emerald-800 dark:text-emerald-200 text-center">
+              Merged PDF ready: <strong>{outputInfo.pages} {outputInfo.pages === 1 ? "page" : "pages"}</strong> • <strong>{outputInfo.sizeKB} KB</strong>
+            </div>
+          )}
+
+          {mergedUrl && (
+            <ToolActions onDownload={handleDownload} onReset={handleReset} />
+          )}
         </div>
       )}
 

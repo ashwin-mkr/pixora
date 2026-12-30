@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useCallback, useEffect, useRef } from "react";
-import { Sparkles } from "lucide-react";
+import { Sparkles, AlertCircle } from "lucide-react";
 import { useApp } from "@/components/Providers";
 import { FileDropzone } from "@/components/FileDropzone";
 import { ToolActions } from "@/components/ToolActions";
@@ -19,16 +19,21 @@ async function compressToTarget(
   format: OutputFormat,
   targetKB: number,
   minKB = 0
-): Promise<{ blob: Blob; quality: number }> {
+): Promise<{ blob: Blob; quality: number; hitTarget: boolean }> {
+  const maxBytes = Math.round(targetKB * 1024);
+  const minBytes = Math.round(minKB * 1024);
   const canvas = document.createElement("canvas");
   let w = img.naturalWidth;
   let h = img.naturalHeight;
   const ctx = canvas.getContext("2d")!;
 
-  // Binary search quality first, then scale down if still oversized
-  for (let scaleStep = 0; scaleStep < 6; scaleStep++) {
-    canvas.width = Math.max(100, Math.round(w));
-    canvas.height = Math.max(100, Math.round(h));
+  let smallestBlob: Blob | null = null;
+  let smallestQ = 0.08;
+
+  // Iteratively lower quality and downscale dimensions until <= targetKB
+  for (let scaleStep = 0; scaleStep < 12; scaleStep++) {
+    canvas.width = Math.max(64, Math.round(w));
+    canvas.height = Math.max(64, Math.round(h));
     if (format === "image/jpeg") {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -37,7 +42,7 @@ async function compressToTarget(
     }
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-    let low = 0.08;
+    let low = 0.05;
     let high = 0.96;
     let bestBlob: Blob | null = null;
     let bestQ = 0.8;
@@ -48,26 +53,31 @@ async function compressToTarget(
         canvas.toBlob(res, format, mid)
       );
       if (!blob) break;
-      const kb = blob.size / 1024;
-      if (kb <= targetKB) {
+      if (!smallestBlob || blob.size < smallestBlob.size) {
+        smallestBlob = blob;
+        smallestQ = mid;
+      }
+      if (blob.size <= maxBytes) {
         bestBlob = blob;
         bestQ = mid;
-        if (minKB > 0 && kb >= minKB) break;
+        if (minBytes > 0 && blob.size >= minBytes) break;
         low = mid;
       } else {
         high = mid;
       }
     }
 
-    if (bestBlob) return { blob: bestBlob, quality: bestQ };
-    w *= 0.82;
-    h *= 0.82;
+    if (bestBlob) return { blob: bestBlob, quality: bestQ, hitTarget: true };
+    if (canvas.width <= 64 && canvas.height <= 64) break;
+    w *= 0.78;
+    h *= 0.78;
   }
 
-  const fallback = await new Promise<Blob>((res) =>
-    canvas.toBlob((b) => res(b!), format, 0.25)
-  );
-  return { blob: fallback, quality: 0.25 };
+  return {
+    blob: smallestBlob!,
+    quality: smallestQ,
+    hitTarget: smallestBlob ? smallestBlob.size <= maxBytes : false,
+  };
 }
 
 export function ImageCompressorTool() {
@@ -79,6 +89,10 @@ export function ImageCompressorTool() {
   const [quality, setQuality] = useState<number>(75);
   const [format, setFormat] = useState<OutputFormat>("image/jpeg");
   const [busy, setBusy] = useState<boolean>(false);
+  const [activeTargetKB, setActiveTargetKB] = useState<number | null>(null);
+  const [activeMinKB, setActiveMinKB] = useState<number>(0);
+  const [warning, setWarning] = useState<string | null>(null);
+
   const origUrlRef = useRef<string>("");
   const outUrlRef = useRef<string>("");
 
@@ -94,9 +108,11 @@ export function ImageCompressorTool() {
     setOrigUrl(url);
     setOutUrl("");
     setOutBlob(null);
+    setActiveTargetKB(null);
+    setActiveMinKB(0);
+    setWarning(null);
   }, []);
 
-  // Only revoke active object URLs on unmount so changing outUrl never revokes origUrl
   useEffect(() => {
     return () => {
       if (origUrlRef.current) URL.revokeObjectURL(origUrlRef.current);
@@ -113,9 +129,56 @@ export function ImageCompressorTool() {
       img.src = url;
     });
 
-  const runManualCompress = async () => {
-    if (!origUrl) return;
+  const setResultBlob = (blob: Blob) => {
+    if (outUrlRef.current) URL.revokeObjectURL(outUrlRef.current);
+    const nextOut = URL.createObjectURL(blob);
+    outUrlRef.current = nextOut;
+    setOutBlob(blob);
+    setOutUrl(nextOut);
+  };
+
+  const runTargetPreset = async (targetKB: number, minKB = 0, forceJpg = false) => {
+    if (!origUrl || !file) return;
     setBusy(true);
+    setWarning(null);
+    setActiveTargetKB(targetKB);
+    setActiveMinKB(minKB);
+    const fmt: OutputFormat = forceJpg ? "image/jpeg" : format;
+    if (forceJpg) setFormat("image/jpeg");
+    try {
+      const img = await loadImage(origUrl);
+      const { blob, quality: usedQ, hitTarget } = await compressToTarget(img, fmt, targetKB, minKB);
+
+      // Never output a file larger than the original input
+      const finalBlob = blob.size > file.size ? file : blob;
+      setResultBlob(finalBlob);
+      setQuality(Math.round(usedQ * 100));
+
+      if (!hitTarget && finalBlob.size > targetKB * 1024) {
+        setWarning(
+          `Could not reach ${targetKB} KB in this format. Closest valid size: ${formatKB(finalBlob.size)}. Try JPG or WebP.`
+        );
+      } else {
+        const pct = Math.max(0, Math.round((1 - finalBlob.size / file.size) * 100));
+        showToast(`${t.tools.compressor.toastSuccess} (${t.tools.compressor.saved} ${pct}%)`);
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to compress image.", "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runManualCompress = async () => {
+    if (!origUrl || !file) return;
+    // Preserve active target KB if user clicked a target preset without moving the slider
+    if (activeTargetKB !== null) {
+      await runTargetPreset(activeTargetKB, activeMinKB, false);
+      return;
+    }
+
+    setBusy(true);
+    setWarning(null);
     try {
       const img = await loadImage(origUrl);
       const canvas = document.createElement("canvas");
@@ -131,39 +194,20 @@ export function ImageCompressorTool() {
         canvas.toBlob(res, format, quality / 100)
       );
       if (blob) {
-        if (outUrlRef.current) URL.revokeObjectURL(outUrlRef.current);
-        const nextOut = URL.createObjectURL(blob);
-        outUrlRef.current = nextOut;
-        setOutBlob(blob);
-        setOutUrl(nextOut);
-        const pct = file ? Math.max(0, Math.round((1 - blob.size / file.size) * 100)) : 0;
-        showToast(`${t.tools.compressor.toastSuccess} (${t.tools.compressor.saved} ${pct}%)`);
+        // Never output a file larger than the original input
+        if (blob.size > file.size) {
+          setResultBlob(file);
+          setWarning(
+            `Compressed output (${formatKB(blob.size)}) was larger than original (${formatKB(file.size)}). Kept original file.`
+          );
+        } else {
+          setResultBlob(blob);
+          const pct = Math.max(0, Math.round((1 - blob.size / file.size) * 100));
+          showToast(`${t.tools.compressor.toastSuccess} (${t.tools.compressor.saved} ${pct}%)`);
+        }
       }
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Failed to compress image.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const runTargetPreset = async (targetKB: number, minKB = 0, forceJpg = false) => {
-    if (!origUrl) return;
-    setBusy(true);
-    const fmt: OutputFormat = forceJpg ? "image/jpeg" : format;
-    if (forceJpg) setFormat("image/jpeg");
-    try {
-      const img = await loadImage(origUrl);
-      const { blob, quality: usedQ } = await compressToTarget(img, fmt, targetKB, minKB);
-      if (outUrlRef.current) URL.revokeObjectURL(outUrlRef.current);
-      const nextOut = URL.createObjectURL(blob);
-      outUrlRef.current = nextOut;
-      setOutBlob(blob);
-      setOutUrl(nextOut);
-      setQuality(Math.round(usedQ * 100));
-      const pct = file ? Math.max(0, Math.round((1 - blob.size / file.size) * 100)) : 0;
-      showToast(`${t.tools.compressor.toastSuccess} (${t.tools.compressor.saved} ${pct}%)`);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : "Failed to compress image.");
+      showToast(err instanceof Error ? err.message : "Failed to compress image.", "error");
     } finally {
       setBusy(false);
     }
@@ -171,7 +215,14 @@ export function ImageCompressorTool() {
 
   const handleDownload = () => {
     if (!outBlob || !file) return;
-    const ext = format === "image/jpeg" ? "jpg" : format === "image/webp" ? "webp" : "png";
+    const ext =
+      outBlob === file
+        ? file.name.split(".").pop() || "jpg"
+        : format === "image/jpeg"
+        ? "jpg"
+        : format === "image/webp"
+        ? "webp"
+        : "png";
     const base = file.name.replace(/\.[^.]+$/, "");
     const a = document.createElement("a");
     a.href = outUrl;
@@ -189,6 +240,9 @@ export function ImageCompressorTool() {
     setOutUrl("");
     setOutBlob(null);
     setQuality(75);
+    setActiveTargetKB(null);
+    setActiveMinKB(0);
+    setWarning(null);
   };
 
   const savedPercent =
@@ -207,18 +261,19 @@ export function ImageCompressorTool() {
         <FileDropzone accept="image/jpeg,image/png,image/webp" onFiles={handleFiles} />
       ) : (
         <div className="space-y-6">
-          {/* Controls */}
-          <div className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5">
-            {/* Exam Presets */}
+          <div className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] space-y-5">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">
                 {t.tools.compressor.examPresets}
+              </p>
+              <p className="text-[11px] text-slate-500 mb-2">
+                Preset = Ready-made exam size settings (உடனடி தேர்வு அளவு).
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => runTargetPreset(48, 20, true)}
+                  onClick={() => void runTargetPreset(50, 20, true)}
                   className="min-h-[48px] px-4 py-2.5 rounded-xl font-semibold text-sm bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 flex items-center justify-center gap-2"
                 >
                   <Sparkles className="w-4 h-4" />
@@ -227,7 +282,7 @@ export function ImageCompressorTool() {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => runTargetPreset(19, 10, true)}
+                  onClick={() => void runTargetPreset(20, 10, true)}
                   className="min-h-[48px] px-4 py-2.5 rounded-xl font-semibold text-sm bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 flex items-center justify-center gap-2"
                 >
                   <Sparkles className="w-4 h-4" />
@@ -236,7 +291,6 @@ export function ImageCompressorTool() {
               </div>
             </div>
 
-            {/* Quick Target KB */}
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                 {t.tools.compressor.quickTarget}
@@ -247,8 +301,12 @@ export function ImageCompressorTool() {
                     key={kb}
                     type="button"
                     disabled={busy}
-                    onClick={() => runTargetPreset(kb)}
-                    className="min-h-[44px] rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-sm hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                    onClick={() => void runTargetPreset(kb)}
+                    className={`min-h-[44px] rounded-lg border font-semibold text-sm transition-colors ${
+                      activeTargetKB === kb
+                        ? "border-indigo-600 bg-indigo-600 text-white"
+                        : "border-slate-200 dark:border-slate-700 hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400"
+                    }`}
                   >
                     {kb}KB
                   </button>
@@ -256,7 +314,6 @@ export function ImageCompressorTool() {
               </div>
             </div>
 
-            {/* Quality Slider + Format */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <div className="flex justify-between text-sm font-semibold mb-1.5">
@@ -268,7 +325,10 @@ export function ImageCompressorTool() {
                   min={10}
                   max={100}
                   value={quality}
-                  onChange={(e) => setQuality(Number(e.target.value))}
+                  onChange={(e) => {
+                    setQuality(Number(e.target.value));
+                    setActiveTargetKB(null);
+                  }}
                   className="w-full accent-indigo-600"
                 />
               </div>
@@ -292,16 +352,29 @@ export function ImageCompressorTool() {
             <button
               type="button"
               disabled={busy}
-              onClick={runManualCompress}
-              className="w-full min-h-[48px] px-6 py-3 rounded-xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+              onClick={() => void runManualCompress()}
+              className="w-full min-h-[48px] px-6 py-3 rounded-xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-50 transition-all"
             >
-              {busy ? t.common.processing : t.tools.compressor.compressBtn}
+              {busy
+                ? t.common.processing
+                : activeTargetKB !== null
+                ? `Compress to ≤ ${activeTargetKB}KB`
+                : t.tools.compressor.compressBtn}
             </button>
           </div>
 
-          {/* Before vs After Preview */}
+          {warning && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-sm"
+            >
+              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+              <span>{warning}</span>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827]">
               <div className="flex items-center justify-between mb-2 text-sm font-semibold">
                 <span>{t.tools.compressor.before}</span>
                 <span className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs">
@@ -315,7 +388,7 @@ export function ImageCompressorTool() {
               />
             </div>
 
-            <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827]">
               <div className="flex items-center justify-between mb-2 text-sm font-semibold">
                 <span>{t.tools.compressor.after}</span>
                 {outBlob && (
@@ -355,8 +428,8 @@ export function ImageCompressorTool() {
       <FaqAccordion
         items={[
           {
-            q: "How do I compress a photo to 20KB–50KB for TNPSC or SSC?",
-            a: "Upload your photo and click the one-click 'TNPSC / SSC Photo (20KB–50KB)' button. Resizeora automatically adjusts JPG quality and dimensions inside your browser to hit the exact range.",
+            q: "How do I compress a photo to 20KB or 50KB?",
+            a: "Upload your photo and tap 20KB or 50KB (or the TNPSC/SSC exam preset). Resizeora iteratively lowers quality and scales dimensions if needed until the file fits at or below your target KB.",
           },
           {
             q: "Are my photos uploaded to any server?",

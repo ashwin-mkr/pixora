@@ -187,6 +187,15 @@ export function ImageConverterTool() {
           </div>
 
           {/* Original vs Converted Preview */}
+          {outBlob && file && outBlob.size > file.size && (
+            <div
+              role="note"
+              className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-xs sm:text-sm font-medium"
+            >
+              PNG usually perusu aagum. Exam-ku JPG use pannunga. ({formatKB(file.size)} → {formatKB(outBlob.size)})
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <div className="flex items-center justify-between mb-2 text-sm font-semibold">

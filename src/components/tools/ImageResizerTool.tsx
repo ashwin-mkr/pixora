@@ -20,8 +20,8 @@ export function ImageResizerTool() {
 
   const presets = [
     { label: t.tools.resizer.passportPreset, w: 413, h: 531 },
-    { label: t.tools.resizer.tnpscPreset, w: 200, h: 230 },
-    { label: t.tools.resizer.sigPreset, w: 140, h: 60 },
+    { label: t.tools.resizer.tnpscPreset, w: 130, h: 170 },
+    { label: t.tools.resizer.sigPreset, w: 230, h: 75 },
     { label: t.tools.resizer.igPreset, w: 1080, h: 1080 },
     { label: t.tools.resizer.ytPreset, w: 1280, h: 720 },
     { label: t.tools.resizer.waPreset, w: 500, h: 500 },
@@ -165,6 +165,9 @@ export function ImageResizerTool() {
               />
               <span>{t.tools.resizer.keepAspect}</span>
             </label>
+            <p className="text-[11px] text-slate-500">
+              Aspect Ratio = Photo shape stays natural without stretching (படம் நீண்டு/நசுங்கி போகாது). DPI = Print sharpness (அச்சுத் தரம்).
+            </p>
           </div>
 
           {/* Live Preview */}

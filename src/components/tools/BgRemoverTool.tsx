@@ -90,8 +90,14 @@ export function BgRemoverTool() {
         if (currentRun !== runIdRef.current) return;
         setProgress(12);
 
-        // Lazy-load the heavy AI engine strictly when a photo is uploaded
-        const { removeBackground } = await import("@imgly/background-removal");
+        // Lazy-load AI engine strictly when a photo is uploaded (auto-retry once on chunk failure)
+        let mod;
+        try {
+          mod = await import("@imgly/background-removal");
+        } catch {
+          mod = await import("@imgly/background-removal");
+        }
+        const { removeBackground } = mod;
 
         const blob = await removeBackground(preparedInput, {
           progress: (key: string, current: number, total: number) => {
@@ -121,12 +127,9 @@ export function BgRemoverTool() {
         if (currentRun !== runIdRef.current) return;
         setStep(0);
         setProgress(0);
-        const msg =
-          err instanceof Error
-            ? err.message
-            : "Background removal failed in this browser. Please check your internet for the first-time AI model download and try again.";
-        setError(msg);
-        showToast(msg, "error");
+        const friendlyMsg = "Model load aagala. Internet check panni Retry pannunga.";
+        setError(friendlyMsg);
+        showToast(friendlyMsg, "error");
       }
     },
     [showToast, t.tools.bgRemover.toastSuccess]
@@ -227,7 +230,11 @@ export function BgRemoverTool() {
       </div>
 
       {!file ? (
-        <div className="space-y-6">
+        <div className="space-y-4">
+          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-xs sm:text-sm leading-relaxed break-words">
+            First time AI model download aagum (~30 seconds, mobile data use aagum). Apram fast-a irukkum.
+          </div>
+
           <FileDropzone accept="image/jpeg,image/png,image/webp" onFiles={handleFiles} />
 
           <div className="p-8 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 flex flex-col items-center justify-center text-center gap-2 text-slate-400">
@@ -282,10 +289,12 @@ export function BgRemoverTool() {
               ) : error ? (
                 <div
                   role="alert"
-                  className="w-full min-h-[260px] rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex flex-col items-center justify-center p-6 text-center gap-4 text-red-700 dark:text-red-300"
+                  className="w-full min-h-[260px] rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex flex-col items-center justify-center p-5 text-center gap-4 text-red-700 dark:text-red-300 overflow-hidden"
                 >
                   <AlertCircle className="w-9 h-9 shrink-0" />
-                  <p className="text-sm font-medium leading-relaxed">{error}</p>
+                  <p className="text-sm font-medium leading-relaxed break-words max-w-full">
+                    {error}
+                  </p>
                   <button
                     type="button"
                     onClick={() => file && void processFile(file)}
@@ -439,8 +448,8 @@ export function BgRemoverTool() {
       <FaqAccordion
         items={[
           {
-            q: "Why does the first run take a few seconds to load?",
-            a: "Resizeora runs a free, open-source AI model directly inside your browser so your photo is never uploaded to a server. After the first download, your browser caches it automatically.",
+            q: "Why does the first run take about 30 seconds?",
+            a: "First time AI model download aagum (~30 seconds, uses mobile data once). Your browser caches it automatically, so future photos process much faster — and your photo never leaves your device.",
           },
           {
             q: "Can I make a Passport Blue (#2563eb) background photo?",

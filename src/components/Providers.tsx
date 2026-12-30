@@ -53,7 +53,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   const showToast = useCallback((message: string, type: "success" | "error" = "success") => {
     const id = Date.now();
-    setToasts((prev) => [...prev, { id, message, type }]);
+    // Keep only the latest toast (deduplicated) so notifications never stack over content
+    setToasts([{ id, message, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
     }, 3500);

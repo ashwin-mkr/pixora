@@ -15,6 +15,7 @@ export function Header() {
     { href: "/image-resizer", label: t.nav.resizer },
     { href: "/image-converter", label: t.nav.converter },
     { href: "/pdf-merge", label: t.nav.pdfMerge },
+    { href: "/jpg-to-pdf", label: t.nav.jpgToPdf },
     { href: "/bg-remover", label: t.nav.bgRemover },
     { href: "/qr-generator", label: t.nav.qrGenerator },
     { href: "/blog", label: t.nav.blog },

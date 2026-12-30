@@ -40,7 +40,7 @@ export function QrGeneratorTool() {
   const [tab, setTab] = useState<TabType>("url");
 
   // Input values
-  const [urlValue, setUrlValue] = useState("https://resizeora.in");
+  const [urlValue, setUrlValue] = useState("https://resizeora-in.vercel.app");
   const [textValue, setTextValue] = useState("Hello from Resizeora!");
   const [waPhone, setWaPhone] = useState("91");
   const [waMsg, setWaMsg] = useState("Hi!");
@@ -63,7 +63,7 @@ export function QrGeneratorTool() {
   const logoInputRef = useRef<HTMLInputElement>(null);
 
   const qrData = useMemo(() => {
-    if (tab === "url") return urlValue.trim() || "https://resizeora.in";
+    if (tab === "url") return urlValue.trim() || "https://resizeora-in.vercel.app";
     if (tab === "text") return textValue.trim() || "Resizeora";
     if (tab === "whatsapp") {
       const phone = waPhone.replace(/\D/g, "");
@@ -159,12 +159,12 @@ export function QrGeneratorTool() {
     e.target.value = "";
   };
 
-  const handleDownload = async (ext: "png" | "svg") => {
+  const handleDownload = async (ext: "png" | "svg", size = 1024) => {
     if (!qrRef.current) return;
     const { default: QRCodeStyling } = await import("qr-code-styling");
     const exportQr = new QRCodeStyling({
-      width: 1024,
-      height: 1024,
+      width: size,
+      height: size,
       data: qrData,
       image: logoUrl || undefined,
       dotsOptions: useGradient
@@ -188,7 +188,7 @@ export function QrGeneratorTool() {
       backgroundOptions: { color: bgColor },
       imageOptions: { crossOrigin: "anonymous", margin: 16, imageSize: 0.35 },
     });
-    await exportQr.download({ name: "resizeora-qr", extension: ext });
+    await exportQr.download({ name: `resizeora-qr-${size}`, extension: ext });
     showToast(t.tools.qrGenerator.toastSuccess);
   };
 
@@ -228,7 +228,7 @@ export function QrGeneratorTool() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Controls */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="lg:col-span-7 order-2 lg:order-1 space-y-5">
           {/* Input Type Tabs */}
           <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -484,8 +484,8 @@ export function QrGeneratorTool() {
           </div>
         </div>
 
-        {/* Right Live Preview & Actions */}
-        <div className="lg:col-span-5">
+        {/* Live Preview & Actions (shown FIRST on mobile) */}
+        <div className="lg:col-span-5 order-1 lg:order-2">
           <div className="lg:sticky lg:top-24 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col items-center gap-5">
             <div
               className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-inner"
@@ -497,7 +497,7 @@ export function QrGeneratorTool() {
             <div className="w-full space-y-2.5">
               <button
                 type="button"
-                onClick={() => void handleDownload("png")}
+                onClick={() => void handleDownload("png", 1024)}
                 className="w-full min-h-[48px] px-5 rounded-xl font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm"
               >
                 <Download className="w-5 h-5" />
@@ -505,12 +505,23 @@ export function QrGeneratorTool() {
               </button>
               <button
                 type="button"
-                onClick={() => void handleDownload("svg")}
+                onClick={() => void handleDownload("png", 512)}
+                className="w-full min-h-[44px] px-5 rounded-xl font-semibold text-sm text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download PNG (512px — WhatsApp)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleDownload("svg", 1024)}
                 className="w-full min-h-[48px] px-5 rounded-xl font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
               >
                 <Download className="w-5 h-5" />
                 <span>{t.tools.qrGenerator.downloadSvg}</span>
               </button>
+              <p className="text-[11px] text-slate-500 text-center">
+                Gradient = Two colors mixed smoothly (இரண்டு நிற கலவை). Vector (SVG) = Never blurs when printing big banners.
+              </p>
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"

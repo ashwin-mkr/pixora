@@ -294,8 +294,10 @@ async function processCroppedToRange(
     if (highBlob.size <= maxBytes) bestBlob = highBlob;
     if (bestBlob.size < minBytes) {
       const buf = new Uint8Array(await bestBlob.arrayBuffer());
-      const targetBytes = Math.min(maxBytes - 128, minBytes + 512);
-      const padded = padJpegToMinBytes(buf, Math.max(minBytes, targetBytes));
+      // Aim cleanly for the mid-range (e.g. ~35KB for 20-50KB, ~15KB for 10-20KB)
+      const midBytes = Math.round((minBytes + maxBytes) / 2);
+      const targetBytes = Math.max(minBytes + 256, Math.min(maxBytes - 256, midBytes));
+      const padded = padJpegToMinBytes(buf, targetBytes);
       if (padded.length <= maxBytes) {
         bestBlob = new Blob([padded.buffer as ArrayBuffer], { type: "image/jpeg" });
       }
@@ -926,6 +928,13 @@ export function ExamPhotoPackTool() {
                 <span>{t.tools.examPack.downloadZip}</span>
               </button>
             )}
+          </div>
+          {photoOut && !signatureOnly && (
+            <p className="text-[11px] text-slate-500 text-center">
+              ZIP = Single folder holding both <code>Photograph.jpg</code> &amp; <code>Signature.jpg</code> (இரண்டும் ஒரே ஃபோல்டரில்).
+            </p>
+          )}
+          <div className="flex flex-col sm:flex-row gap-3">
             <button
               type="button"
               onClick={handleWhatsappShare}
