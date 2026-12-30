@@ -96,7 +96,7 @@ export default function HomePage() {
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href="/exam-photo-pack"
-            className="w-full sm:w-auto min-h-[48px] px-6 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 shadow-sm"
+            className="w-full sm:w-auto min-h-[48px] px-6 rounded-xl font-semibold text-sm text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 shadow-sm"
           >
             <span>{t.tools.examPack.title}</span>
             <ArrowRight className="w-4 h-4" />
@@ -114,23 +114,46 @@ export default function HomePage() {
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {toolCards.map((tool) => {
           const Icon = tool.icon;
+          const isExamPack = tool.href === "/exam-photo-pack";
           return (
             <Link
               key={tool.href}
               href={tool.href}
-              className="group flex flex-col justify-between p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] hover:border-indigo-500/60 dark:hover:border-indigo-500/60 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 ease-out"
+              className={`group flex flex-col justify-between p-5 rounded-2xl border bg-white dark:bg-[#111827] shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 ease-out ${
+                isExamPack
+                  ? "border-emerald-300/80 dark:border-emerald-800/80 hover:border-emerald-500 dark:hover:border-emerald-500"
+                  : "border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 dark:hover:border-indigo-500/60"
+              }`}
             >
               <div>
                 <div className="flex items-start justify-between gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/60 flex items-center justify-center">
+                  <div
+                    className={`w-10 h-10 rounded-xl border flex items-center justify-center ${
+                      isExamPack
+                        ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/60"
+                        : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/60"
+                    }`}
+                  >
                     <Icon className="w-5 h-5" />
                   </div>
-                  <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">
+                  <span
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
+                      isExamPack
+                        ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/80"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700/80"
+                    }`}
+                  >
                     {tool.badge}
                   </span>
                 </div>
 
-                <h2 className="text-[15px] font-semibold text-slate-900 dark:text-slate-50 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                <h2
+                  className={`text-[15px] font-semibold text-slate-900 dark:text-slate-50 transition-colors ${
+                    isExamPack
+                      ? "group-hover:text-emerald-600 dark:group-hover:text-emerald-400"
+                      : "group-hover:text-indigo-600 dark:group-hover:text-indigo-400"
+                  }`}
+                >
                   {tool.title}
                 </h2>
                 <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
@@ -138,7 +161,13 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+              <div
+                className={`mt-4 inline-flex items-center gap-1 text-xs font-semibold ${
+                  isExamPack
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-indigo-600 dark:text-indigo-400"
+                }`}
+              >
                 <span>{t.common.openTool}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </div>

@@ -338,7 +338,7 @@ function CropCard({
   const aspectRatio = `${spec.width} / ${spec.height}`;
 
   return (
-    <div className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] shadow-sm space-y-4">
+    <div className="min-w-0 overflow-hidden p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] shadow-sm space-y-4">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="font-bold text-base sm:text-lg text-slate-900 dark:text-slate-50">
@@ -639,8 +639,8 @@ export function ExamPhotoPackTool() {
               onClick={() => selectPreset(p)}
               className={`min-h-[42px] px-4 rounded-lg text-sm font-semibold border transition-all active:scale-[0.98] ${
                 presetId === p.id
-                  ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                  : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:border-indigo-400"
+                  ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                  : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:border-emerald-500"
               }`}
             >
               {p.label}
@@ -781,8 +781,8 @@ export function ExamPhotoPackTool() {
                 )}
 
                 {(isTnpsc || dopEnabled) && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                    <label className="space-y-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs min-w-0">
+                    <label className="space-y-1 min-w-0 block">
                       <span className="text-slate-500 font-medium block">
                         {lang === "ta" ? "பெயர் (Name)" : "Name"}
                       </span>
@@ -794,10 +794,10 @@ export function ExamPhotoPackTool() {
                           setPhotoOut(null);
                         }}
                         placeholder={lang === "ta" ? "முழுப் பெயர்" : "Candidate Full Name"}
-                        className="w-full min-h-[40px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                        className="w-full max-w-full min-w-0 box-border min-h-[40px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                       />
                     </label>
-                    <label className="space-y-1">
+                    <label className="space-y-1 min-w-0 block">
                       <span className="text-slate-500 font-medium block">
                         {lang === "ta" ? "போட்டோ தேதி (Photo date)" : "Photo date"}
                       </span>
@@ -808,7 +808,7 @@ export function ExamPhotoPackTool() {
                           setDopDate(e.target.value);
                           setPhotoOut(null);
                         }}
-                        className="w-full min-h-[40px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                        className="w-full max-w-full min-w-0 box-border block appearance-none min-h-[40px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                       />
                     </label>
                   </div>
@@ -850,7 +850,7 @@ export function ExamPhotoPackTool() {
         type="button"
         disabled={busy || !sigCrop.file || (!signatureOnly && !photoCrop.file)}
         onClick={() => void handleGenerate()}
-        className="w-full min-h-[52px] px-6 rounded-xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all"
+        className="w-full min-h-[52px] px-6 rounded-xl font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all"
       >
         {busy
           ? t.tools.examPack.generating
