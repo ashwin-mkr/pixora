@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, Noto_Sans_Tamil } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
@@ -7,8 +8,21 @@ import { TrustBadge } from "@/components/TrustBadge";
 import { Footer } from "@/components/Footer";
 import { AdPlaceholder } from "@/components/AdPlaceholder";
 
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const notoSansTamil = Noto_Sans_Tamil({
+  subsets: ["tamil"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-tamil",
+  display: "swap",
+});
+
 export const viewport: Viewport = {
-  themeColor: "#070b14",
+  themeColor: "#0b0f19",
 };
 
 export const metadata: Metadata = {
@@ -18,7 +32,7 @@ export const metadata: Metadata = {
     template: "%s | Resizeora",
   },
   description:
-    "Compress images for TNPSC/SSC, resize photos, merge PDFs, convert JPG to PDF, and remove backgrounds with free AI — 100% client-side privacy. No login needed.",
+    "Compress images for TNPSC/SSC, resize photos, merge PDFs, convert JPG to PDF, create Exam Photo Packs, and remove backgrounds with free AI — 100% client-side privacy. No login needed.",
   appleWebApp: {
     capable: true,
     title: "Resizeora",
@@ -39,12 +53,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${inter.variable} ${notoSansTamil.variable}`}
+      suppressHydrationWarning
+    >
       <body className="min-h-screen flex flex-col overflow-x-hidden">
         <Providers>
           <Header />
           <TrustBadge />
-          <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-6 sm:py-10 overflow-x-hidden">
+          <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 overflow-x-hidden">
             <AdPlaceholder slot="header" />
             {children}
           </main>

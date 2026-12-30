@@ -1,15 +1,18 @@
 "use client";
 
 import React from "react";
+import { Lock } from "lucide-react";
 import { useApp } from "./Providers";
 
 export function TrustBadge() {
   const { t } = useApp();
+  const cleanText = t.trustBadge.replace(/^🔒\s*/, "");
 
   return (
-    <div className="bg-emerald-50 dark:bg-emerald-950/50 border-b border-emerald-200 dark:border-emerald-900">
-      <div className="max-w-6xl mx-auto px-4 py-2 text-center text-xs sm:text-sm font-medium text-emerald-800 dark:text-emerald-300">
-        {t.trustBadge}
+    <div className="border-b border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#0b0f19]/60">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+        <Lock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+        <span className="truncate sm:whitespace-normal">{cleanText}</span>
       </div>
     </div>
   );

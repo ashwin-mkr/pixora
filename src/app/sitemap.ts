@@ -4,6 +4,7 @@ import { getAllPosts, SITE_URL } from "@/lib/blog";
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
+    "/exam-photo-pack",
     "/image-compressor",
     "/image-resizer",
     "/image-converter",
