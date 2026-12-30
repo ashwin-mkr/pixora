@@ -61,14 +61,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <Script
-          id="gtm-script"
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-TJLGZM3H"
+          id="ga4-script"
+          src="https://www.googletagmanager.com/gtag/js?id=G-D2HJ9H3EXN"
           strategy="afterInteractive"
         />
-        <Script id="gtm-datalayer" strategy="afterInteractive">
+        <Script id="ga4-init" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`}
+gtag('js', new Date());
+gtag('config', 'G-D2HJ9H3EXN');`}
         </Script>
       </head>
       <body className="min-h-screen flex flex-col overflow-x-hidden">

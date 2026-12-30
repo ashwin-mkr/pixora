@@ -22,9 +22,9 @@ export default function PrivacyPage() {
         We store only your selected language (English / தமிழ்) and theme (Light / Dark) in your browser&apos;s localStorage so your preference is remembered on your next visit.
       </p>
 
-      <h2 className="text-xl font-bold text-slate-900 dark:text-white">3. Vercel Web Analytics</h2>
+      <h2 className="text-xl font-bold text-slate-900 dark:text-white">3. Analytics (Vercel Web Analytics &amp; Google Analytics 4)</h2>
       <p>
-        Resizeora uses <strong>Vercel Web Analytics</strong> to understand overall page traffic in a privacy-friendly, aggregated way (no personal file data, no cross-site ad tracking profiles, and no file uploads).
+        Resizeora uses <strong>Vercel Web Analytics</strong> and <strong>Google Analytics 4 (GA4)</strong> to understand overall, aggregate page traffic and improve our tools. These analytics only track general page visits — your personal files are never uploaded, analyzed, or sent to any server.
       </p>
 
       <h2 className="text-xl font-bold text-slate-900 dark:text-white">4. Future Advertising &amp; Cookies</h2>
