@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Download, RotateCcw, Share2, Upload, X } from "lucide-react";
 import type QRCodeStylingType from "qr-code-styling";
 import { useApp } from "@/components/Providers";
+import { convertHeicIfNeeded, isHeicFile } from "@/lib/heic";
 import { AdPlaceholder } from "@/components/AdPlaceholder";
 import { FaqAccordion } from "@/components/FaqAccordion";
 
@@ -151,12 +152,20 @@ export function QrGeneratorTool() {
     }
   };
 
-  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (logoUrl) URL.revokeObjectURL(logoUrl);
-    setLogoUrl(URL.createObjectURL(f));
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.files?.[0];
     e.target.value = "";
+    if (!raw) return;
+    try {
+      const f = isHeicFile(raw) ? await convertHeicIfNeeded(raw) : raw;
+      if (logoUrl) URL.revokeObjectURL(logoUrl);
+      setLogoUrl(URL.createObjectURL(f));
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Could not read this logo file.",
+        "error"
+      );
+    }
   };
 
   const handleDownload = async (ext: "png" | "svg", size = 1024) => {
@@ -454,8 +463,8 @@ export function QrGeneratorTool() {
                 <input
                   ref={logoInputRef}
                   type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={handleLogoUpload}
+                  accept="image/png,image/jpeg,image/webp,.heic,.heif,image/heic,image/heif"
+                  onChange={(e) => void handleLogoUpload(e)}
                   className="hidden"
                 />
                 <button

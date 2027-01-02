@@ -10,8 +10,10 @@ import {
   Upload,
   AlertCircle,
   ShieldCheck,
+  Loader2,
 } from "lucide-react";
 import { useApp } from "@/components/Providers";
+import { convertHeicIfNeeded, isHeicFile } from "@/lib/heic";
 import { AdPlaceholder } from "@/components/AdPlaceholder";
 import { FaqAccordion } from "@/components/FaqAccordion";
 
@@ -322,6 +324,8 @@ function CropCard({
   posYLabel,
   beforeLabel,
   extraFooter,
+  converting,
+  iphoneNote,
 }: {
   title: string;
   spec: ImageSpec;
@@ -335,6 +339,8 @@ function CropCard({
   posYLabel: string;
   beforeLabel: string;
   extraFooter?: React.ReactNode;
+  converting?: boolean;
+  iphoneNote: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const aspectRatio = `${spec.width} / ${spec.height}`;
@@ -360,7 +366,7 @@ function CropCard({
       <input
         ref={inputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/jpeg,image/png,image/webp,.heic,.heif,image/heic,image/heif"
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0];
@@ -372,12 +378,20 @@ function CropCard({
       {!crop.file ? (
         <button
           type="button"
+          disabled={converting}
           onClick={() => inputRef.current?.click()}
-          className="w-full min-h-[160px] rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 bg-slate-50 dark:bg-slate-900/50 flex flex-col items-center justify-center gap-2 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+          className="w-full min-h-[160px] rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 bg-slate-50 dark:bg-slate-900/50 flex flex-col items-center justify-center gap-2 p-4 text-center text-slate-600 dark:text-slate-300 transition-colors cursor-pointer disabled:opacity-60"
         >
-          <Upload className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-          <span className="text-sm font-semibold">{uploadLabel}</span>
-          <span className="text-xs text-slate-400">JPG, PNG, WebP</span>
+          {converting ? (
+            <Loader2 className="w-6 h-6 text-emerald-600 animate-spin" />
+          ) : (
+            <Upload className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+          )}
+          <span className="text-sm font-semibold">
+            {converting ? "Converting iPhone HEIC photo..." : uploadLabel}
+          </span>
+          <span className="text-xs text-slate-400">JPG, PNG, WebP, HEIC</span>
+          <span className="text-[11px] text-slate-400">{iphoneNote}</span>
         </button>
       ) : (
         <div className="space-y-4">
@@ -488,6 +502,7 @@ export function ExamPhotoPackTool() {
   const [photoOut, setPhotoOut] = useState<OutputState | null>(null);
   const [sigOut, setSigOut] = useState<OutputState | null>(null);
   const [busy, setBusy] = useState(false);
+  const [convertingKind, setConvertingKind] = useState<"photo" | "sig" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const urlsRef = useRef<string[]>([]);
@@ -528,12 +543,28 @@ export function ExamPhotoPackTool() {
     setError(null);
   };
 
-  const handleUpload = (kind: "photo" | "sig", file: File) => {
-    if (file.size === 0) {
+  const handleUpload = async (kind: "photo" | "sig", rawFile: File) => {
+    if (rawFile.size === 0) {
       setError(t.common.errorEmptyFile);
       return;
     }
     setError(null);
+    let file = rawFile;
+    if (isHeicFile(rawFile)) {
+      setConvertingKind(kind);
+      try {
+        file = await convertHeicIfNeeded(rawFile);
+      } catch (err) {
+        setConvertingKind(null);
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Could not read this HEIC image. Please convert it to JPG and try again."
+        );
+        return;
+      }
+      setConvertingKind(null);
+    }
     const url = registerUrl(URL.createObjectURL(file));
     if (kind === "photo") {
       setPhotoCrop({ file, url, zoom: 1, panX: 0, panY: 0 });
@@ -749,7 +780,13 @@ export function ExamPhotoPackTool() {
             spec={photoSpec}
             crop={photoCrop}
             uploadLabel={t.tools.examPack.uploadPhoto}
-            onUpload={(f) => handleUpload("photo", f)}
+            onUpload={(f) => void handleUpload("photo", f)}
+            converting={convertingKind === "photo"}
+            iphoneNote={
+              lang === "ta"
+                ? "iPhone: Settings > Camera > Formats > Most Compatible."
+                : "iPhone: Settings > Camera > Formats > Most Compatible."
+            }
             onChange={(next) => {
               setPhotoCrop((prev) => ({ ...prev, ...next }));
               setPhotoOut(null);
@@ -825,7 +862,13 @@ export function ExamPhotoPackTool() {
           spec={sigSpec}
           crop={sigCrop}
           uploadLabel={t.tools.examPack.uploadSig}
-          onUpload={(f) => handleUpload("sig", f)}
+          onUpload={(f) => void handleUpload("sig", f)}
+          converting={convertingKind === "sig"}
+          iphoneNote={
+            lang === "ta"
+              ? "iPhone: Settings > Camera > Formats > Most Compatible."
+              : "iPhone: Settings > Camera > Formats > Most Compatible."
+          }
           onChange={(next) => {
             setSigCrop((prev) => ({ ...prev, ...next }));
             setSigOut(null);
