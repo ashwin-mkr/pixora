@@ -28,6 +28,7 @@ export function Footer() {
             <p className="font-semibold text-slate-900 dark:text-slate-100">Image Tools</p>
             <ul className="space-y-2 text-slate-600 dark:text-slate-400">
               <li><Link href="/exam-photo-pack" className="hover:text-indigo-600 dark:hover:text-indigo-400">{t.tools.examPack.title}</Link></li>
+              <li><Link href="/image-merge" className="hover:text-indigo-600 dark:hover:text-indigo-400">{t.tools.imageMerge.title}</Link></li>
               <li><Link href="/image-compressor" className="hover:text-indigo-600 dark:hover:text-indigo-400">{t.tools.compressor.title}</Link></li>
               <li><Link href="/image-resizer" className="hover:text-indigo-600 dark:hover:text-indigo-400">{t.tools.resizer.title}</Link></li>
               <li><Link href="/image-converter" className="hover:text-indigo-600 dark:hover:text-indigo-400">{t.tools.converter.title}</Link></li>

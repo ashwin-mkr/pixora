@@ -2,6 +2,8 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { CheckCircle2, AlertCircle, X } from "lucide-react";
+import { Theme } from "@astryxdesign/core/theme";
+import { neutralTheme } from "@astryxdesign/theme-neutral/built";
 import { Lang, translations } from "@/lib/i18n";
 
 interface ToastItem {
@@ -61,50 +63,52 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AppContext.Provider
-      value={{
-        lang,
-        setLang,
-        t: translations[lang],
-        theme,
-        toggleTheme,
-        showToast,
-      }}
-    >
-      {children}
-
-      {/* Custom Toast Notifications */}
-      <div
-        aria-live="polite"
-        className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 flex flex-col gap-2 pointer-events-none"
+    <Theme theme={neutralTheme} mode={theme}>
+      <AppContext.Provider
+        value={{
+          lang,
+          setLang,
+          t: translations[lang],
+          theme,
+          toggleTheme,
+          showToast,
+        }}
       >
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl shadow-lg border text-sm font-medium ${
-              toast.type === "success"
-                ? "bg-emerald-600 text-white border-emerald-500"
-                : "bg-red-600 text-white border-red-500"
-            }`}
-          >
-            {toast.type === "success" ? (
-              <CheckCircle2 className="w-5 h-5 shrink-0" />
-            ) : (
-              <AlertCircle className="w-5 h-5 shrink-0" />
-            )}
-            <span className="flex-1">{toast.message}</span>
-            <button
-              type="button"
-              aria-label="Close notification"
-              onClick={() => setToasts((prev) => prev.filter((item) => item.id !== toast.id))}
-              className="p-1 rounded-lg hover:bg-white/20"
+        {children}
+
+        {/* Custom Toast Notifications */}
+        <div
+          aria-live="polite"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 flex flex-col gap-2 pointer-events-none"
+        >
+          {toasts.map((toast) => (
+            <div
+              key={toast.id}
+              className={`pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl shadow-lg border text-sm font-medium ${
+                toast.type === "success"
+                  ? "bg-emerald-600 text-white border-emerald-500"
+                  : "bg-red-600 text-white border-red-500"
+              }`}
             >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
-      </div>
-    </AppContext.Provider>
+              {toast.type === "success" ? (
+                <CheckCircle2 className="w-5 h-5 shrink-0" />
+              ) : (
+                <AlertCircle className="w-5 h-5 shrink-0" />
+              )}
+              <span className="flex-1">{toast.message}</span>
+              <button
+                type="button"
+                aria-label="Close notification"
+                onClick={() => setToasts((prev) => prev.filter((item) => item.id !== toast.id))}
+                className="p-1 rounded-lg hover:bg-white/20"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </AppContext.Provider>
+    </Theme>
   );
 }
 

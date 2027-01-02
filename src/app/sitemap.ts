@@ -5,6 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
     "/exam-photo-pack",
+    "/image-merge",
     "/image-compressor",
     "/image-resizer",
     "/image-converter",

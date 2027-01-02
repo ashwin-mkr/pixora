@@ -11,6 +11,7 @@ import {
   RefreshCw,
   QrCode,
   FileBadge2,
+  LayoutGrid,
   ArrowRight,
 } from "lucide-react";
 import { useApp } from "@/components/Providers";
@@ -25,6 +26,13 @@ export default function HomePage() {
       desc: t.tools.examPack.shortDesc,
       badge: t.tools.examPack.badge,
       icon: FileBadge2,
+    },
+    {
+      href: "/image-merge",
+      title: t.tools.imageMerge.title,
+      desc: t.tools.imageMerge.shortDesc,
+      badge: t.tools.imageMerge.badge,
+      icon: LayoutGrid,
     },
     {
       href: "/image-compressor",
@@ -79,17 +87,17 @@ export default function HomePage() {
 
   return (
     <div className="space-y-12 sm:space-y-16">
-      {/* Classic Centered Hero */}
+      {/* Astryx Neutral Classic Centered Hero */}
       <section className="text-center max-w-3xl mx-auto pt-4 sm:pt-10 pb-2">
-        <p className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold tracking-wide bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80 mb-5">
+        <p className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium tracking-wide bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800 mb-5">
           {t.tagline}
         </p>
 
-        <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-bold tracking-tight leading-[1.12] text-slate-900 dark:text-slate-50">
+        <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.1] text-neutral-950 dark:text-white">
           {t.heroTitle}
         </h1>
 
-        <p className="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
+        <p className="mt-5 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-2xl mx-auto">
           {t.heroSubtitle}
         </p>
 
@@ -102,16 +110,16 @@ export default function HomePage() {
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
-            href="/image-compressor"
-            className="w-full sm:w-auto min-h-[48px] px-6 rounded-xl font-semibold text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 active:scale-[0.98] transition-all inline-flex items-center justify-center"
+            href="/image-merge"
+            className="w-full sm:w-auto min-h-[48px] px-6 rounded-xl font-semibold text-sm text-white bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 shadow-sm"
           >
-            {t.tools.compressor.title}
+            <span>{t.tools.imageMerge.title}</span>
           </Link>
         </div>
       </section>
 
       {/* Balanced Uniform Tool Card Grid */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {toolCards.map((tool) => {
           const Icon = tool.icon;
           const isExamPack = tool.href === "/exam-photo-pack";
@@ -119,10 +127,10 @@ export default function HomePage() {
             <Link
               key={tool.href}
               href={tool.href}
-              className={`group flex flex-col justify-between p-5 rounded-2xl border bg-white dark:bg-[#111827] shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 ease-out ${
+              className={`group flex flex-col justify-between p-5 rounded-2xl border bg-white dark:bg-[#141414] shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 ease-out ${
                 isExamPack
-                  ? "border-emerald-300/80 dark:border-emerald-800/80 hover:border-emerald-500 dark:hover:border-emerald-500"
-                  : "border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 dark:hover:border-indigo-500/60"
+                  ? "border-emerald-300/80 dark:border-emerald-800/80 hover:border-emerald-500"
+                  : "border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 dark:hover:border-neutral-600"
               }`}
             >
               <div>
@@ -130,8 +138,8 @@ export default function HomePage() {
                   <div
                     className={`w-10 h-10 rounded-xl border flex items-center justify-center ${
                       isExamPack
-                        ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/60"
-                        : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/60"
+                        ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-900/60"
+                        : "bg-neutral-100 dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 border-neutral-200 dark:border-neutral-800"
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -140,7 +148,7 @@ export default function HomePage() {
                     className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
                       isExamPack
                         ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/80"
-                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700/80"
+                        : "bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 border-neutral-200 dark:border-neutral-800"
                     }`}
                   >
                     {tool.badge}
@@ -148,15 +156,13 @@ export default function HomePage() {
                 </div>
 
                 <h2
-                  className={`text-[15px] font-semibold text-slate-900 dark:text-slate-50 transition-colors ${
-                    isExamPack
-                      ? "group-hover:text-emerald-600 dark:group-hover:text-emerald-400"
-                      : "group-hover:text-indigo-600 dark:group-hover:text-indigo-400"
+                  className={`text-[15px] font-semibold text-neutral-950 dark:text-neutral-50 transition-colors ${
+                    isExamPack ? "group-hover:text-emerald-600 dark:group-hover:text-emerald-400" : ""
                   }`}
                 >
                   {tool.title}
                 </h2>
-                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
+                <p className="mt-1.5 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed line-clamp-2">
                   {tool.desc}
                 </p>
               </div>
@@ -165,7 +171,7 @@ export default function HomePage() {
                 className={`mt-4 inline-flex items-center gap-1 text-xs font-semibold ${
                   isExamPack
                     ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-indigo-600 dark:text-indigo-400"
+                    : "text-neutral-700 dark:text-neutral-300"
                 }`}
               >
                 <span>{t.common.openTool}</span>
