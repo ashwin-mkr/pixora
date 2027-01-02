@@ -61,7 +61,7 @@ async function downscaleImageIfNeeded(file: File, maxDim = 1024): Promise<Blob> 
 }
 
 export function BgRemoverTool() {
-  const { t, showToast } = useApp();
+  const { t, lang, showToast } = useApp();
   const [file, setFile] = useState<File | null>(null);
   const [origUrl, setOrigUrl] = useState("");
   const [resultUrl, setResultUrl] = useState("");
@@ -127,7 +127,10 @@ export function BgRemoverTool() {
         if (currentRun !== runIdRef.current) return;
         setStep(0);
         setProgress(0);
-        const friendlyMsg = "Model load aagala. Internet check panni Retry pannunga.";
+        const friendlyMsg =
+          lang === "ta"
+            ? "மாடல் ஏற்றப்படவில்லை. இணைய இணைப்பை சரிபார்த்து மீண்டும் முயற்சிக்கவும்."
+            : "Could not load the AI model. Please check your internet connection and tap Retry.";
         setError(friendlyMsg);
         showToast(friendlyMsg, "error");
       }
@@ -232,7 +235,9 @@ export function BgRemoverTool() {
       {!file ? (
         <div className="space-y-4">
           <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-xs sm:text-sm leading-relaxed break-words">
-            First time AI model download aagum (~30 seconds, mobile data use aagum). Apram fast-a irukkum.
+            {lang === "ta"
+              ? "முதல் முறை AI மாடல் பதிவிறக்கப்படும் (~30 விநாடிகள், மொபைல் டேட்டா பயன்படுத்தும்). அதன் பிறகு மிக வேகமாக இயங்கும்."
+              : "First-time setup downloads the free AI model (~30 seconds, uses mobile data once). Subsequent photos process much faster."}
           </div>
 
           <FileDropzone accept="image/jpeg,image/png,image/webp" onFiles={handleFiles} />
@@ -449,7 +454,7 @@ export function BgRemoverTool() {
         items={[
           {
             q: "Why does the first run take about 30 seconds?",
-            a: "First time AI model download aagum (~30 seconds, uses mobile data once). Your browser caches it automatically, so future photos process much faster — and your photo never leaves your device.",
+            a: "On your first visit, the browser downloads the free open-source AI model (~30 seconds, uses mobile data once) and caches it locally. Future photos run much faster and never leave your device.",
           },
           {
             q: "Can I make a Passport Blue (#2563eb) background photo?",

@@ -2,7 +2,20 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "About Resizeora — 100% Client-Side Privacy",
-  description: "Learn about Resizeora's mission to provide fast, free, and private online image and PDF tools with zero server uploads.",
+  description: "Learn about Resizeora's mission to provide fast, free, and private online image, PDF, and QR tools with zero server uploads.",
+  alternates: { canonical: "https://resizeora-in.vercel.app/about" },
+  openGraph: {
+    title: "About Resizeora",
+    description: "Fast, free, and 100% client-side online image, PDF & QR tools.",
+    url: "https://resizeora-in.vercel.app/about",
+    images: ["/og-image.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Resizeora",
+    description: "Fast, free, and 100% client-side online image, PDF & QR tools.",
+    images: ["/og-image.png"],
+  },
 };
 
 export default function AboutPage() {

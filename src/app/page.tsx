@@ -162,7 +162,7 @@ export default function HomePage() {
                 >
                   {tool.title}
                 </h2>
-                <p className="mt-1.5 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed line-clamp-2">
+                <p className="mt-1.5 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
                   {tool.desc}
                 </p>
               </div>

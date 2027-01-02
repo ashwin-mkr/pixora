@@ -81,7 +81,7 @@ async function compressToTarget(
 }
 
 export function ImageCompressorTool() {
-  const { t, showToast } = useApp();
+  const { t, lang, showToast } = useApp();
   const [file, setFile] = useState<File | null>(null);
   const [origUrl, setOrigUrl] = useState<string>("");
   const [outUrl, setOutUrl] = useState<string>("");
@@ -267,7 +267,9 @@ export function ImageCompressorTool() {
                 {t.tools.compressor.examPresets}
               </p>
               <p className="text-[11px] text-slate-500 mb-2">
-                Preset = Ready-made exam size settings (உடனடி தேர்வு அளவு).
+                {lang === "ta"
+                  ? "Preset = உடனடி தேர்வு அளவு அமைப்புகள்."
+                  : "Preset = Ready-made exam size settings."}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button

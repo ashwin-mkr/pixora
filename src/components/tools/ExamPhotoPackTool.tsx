@@ -931,7 +931,15 @@ export function ExamPhotoPackTool() {
           </div>
           {photoOut && !signatureOnly && (
             <p className="text-[11px] text-slate-500 text-center">
-              ZIP = Single folder holding both <code>Photograph.jpg</code> &amp; <code>Signature.jpg</code> (இரண்டும் ஒரே ஃபோல்டரில்).
+              {lang === "ta" ? (
+                <>
+                  ZIP = <code>Photograph.jpg</code> மற்றும் <code>Signature.jpg</code> இரண்டும் ஒரே ஃபோல்டரில்.
+                </>
+              ) : (
+                <>
+                  ZIP = Single archive holding both <code>Photograph.jpg</code> &amp; <code>Signature.jpg</code>.
+                </>
+              )}
             </p>
           )}
           <div className="flex flex-col sm:flex-row gap-3">

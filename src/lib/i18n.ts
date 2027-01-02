@@ -46,7 +46,7 @@ export const translations = {
     tools: {
       compressor: {
         title: "Image Compressor",
-        shortDesc: "Shrink JPG, PNG & WebP to exact KB (20KB, 50KB, TNPSC/SSC).",
+        shortDesc: "Compress JPG, PNG & WebP to exact KB limits.",
         badge: "Popular",
         quality: "Quality",
         format: "Output Format",
@@ -62,7 +62,7 @@ export const translations = {
       },
       resizer: {
         title: "Image Resizer",
-        shortDesc: "Resize to exact pixels or Passport, TNPSC, YouTube & Instagram presets.",
+        shortDesc: "Resize photos for Passport, TNPSC, YouTube & Instagram.",
         badge: "Fast",
         width: "Width (px)",
         height: "Height (px)",
@@ -101,7 +101,7 @@ export const translations = {
       },
       imageMerge: {
         title: "Image Merge",
-        shortDesc: "Combine photos side by side, vertically, or in a 2×2 grid — ideal for Aadhaar front & back.",
+        shortDesc: "Combine two or more photos side by side or vertically.",
         badge: "New",
         addMore: "Add More Images",
         layoutLabel: "Layout Mode",
@@ -125,7 +125,7 @@ export const translations = {
       },
       bgRemover: {
         title: "AI Background Remover",
-        shortDesc: "Remove photo backgrounds free with browser AI. Add Passport Blue or White.",
+        shortDesc: "Remove backgrounds free with browser AI.",
         badge: "Free AI",
         step1: "Step 1/2: Loading AI model (first time only)...",
         step2: "Step 2/2: Cutting out background...",
@@ -160,7 +160,7 @@ export const translations = {
       },
       qrGenerator: {
         title: "QR Code Generator",
-        shortDesc: "Create custom gradient QR codes with dots, corner eyes & center logo.",
+        shortDesc: "Create custom QR codes with colors and center logo.",
         badge: "Free",
         tabUrl: "URL",
         tabText: "Text",
@@ -187,7 +187,7 @@ export const translations = {
       },
       examPack: {
         title: "Exam Photo Pack Maker",
-        shortDesc: "Create exact TNPSC, SSC, RRB & Bank photo + signature packs in one ZIP.",
+        shortDesc: "Prepare TNPSC, SSC, RRB & Bank photo and signature.",
         badge: "New",
         presetLabel: "1. Select Exam Preset",
         customSettings: "Custom Dimensions & KB Limits",

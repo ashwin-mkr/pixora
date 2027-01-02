@@ -43,12 +43,24 @@ export const metadata: Metadata = {
     icon: "/icon-192.png",
     apple: "/icon-192.png",
   },
+  alternates: {
+    canonical: "https://resizeora-in.vercel.app",
+  },
   openGraph: {
     title: "Resizeora — Free, Private Online Image & PDF Tools",
     description:
       "100% client-side image and PDF tools. Your files stay on your device and are never uploaded to any server.",
     type: "website",
     siteName: "Resizeora",
+    url: "https://resizeora-in.vercel.app",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Resizeora" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Resizeora — Free, Private Online Image & PDF Tools",
+    description:
+      "100% client-side image, PDF & QR tools. Your files stay on your device.",
+    images: ["/og-image.png"],
   },
 };
 

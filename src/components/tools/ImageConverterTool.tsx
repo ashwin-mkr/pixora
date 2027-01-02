@@ -36,7 +36,7 @@ function getSourceFormatLabel(file: File): string {
 }
 
 export function ImageConverterTool() {
-  const { t, showToast } = useApp();
+  const { t, lang, showToast } = useApp();
   const [file, setFile] = useState<File | null>(null);
   const [origUrl, setOrigUrl] = useState("");
   const [outUrl, setOutUrl] = useState("");
@@ -192,7 +192,9 @@ export function ImageConverterTool() {
               role="note"
               className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-xs sm:text-sm font-medium"
             >
-              PNG usually perusu aagum. Exam-ku JPG use pannunga. ({formatKB(file.size)} → {formatKB(outBlob.size)})
+              {lang === "ta"
+                ? `PNG வழக்கமாக பெரிய அளவாக இருக்கும். தேர்வு விண்ணப்பத்திற்கு JPG சிறந்தது. (${formatKB(file.size)} → ${formatKB(outBlob.size)})`
+                : `PNG files are usually larger than JPG. Use JPG for government exam uploads. (${formatKB(file.size)} → ${formatKB(outBlob.size)})`}
             </div>
           )}
 

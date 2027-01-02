@@ -36,7 +36,7 @@ const THEMES: ThemePreset[] = [
 ];
 
 export function QrGeneratorTool() {
-  const { t, showToast } = useApp();
+  const { t, lang, showToast } = useApp();
   const [tab, setTab] = useState<TabType>("url");
 
   // Input values
@@ -520,7 +520,9 @@ export function QrGeneratorTool() {
                 <span>{t.tools.qrGenerator.downloadSvg}</span>
               </button>
               <p className="text-[11px] text-slate-500 text-center">
-                Gradient = Two colors mixed smoothly (இரண்டு நிற கலவை). Vector (SVG) = Never blurs when printing big banners.
+                {lang === "ta"
+                  ? "Gradient = இரண்டு நிற கலவை. Vector (SVG) = பெரிய பேனர்களில் அச்சிடும்போது மங்காது."
+                  : "Gradient blends two colors smoothly. Vector (SVG) stays sharp when printed at any size."}
               </p>
               <div className="grid grid-cols-2 gap-2.5">
                 <button

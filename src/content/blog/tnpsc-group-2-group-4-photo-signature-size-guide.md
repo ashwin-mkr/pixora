@@ -17,7 +17,7 @@ Before uploading to the TNPSC portal, double-check that your files match these d
 - **`Photograph.jpg`:** **130 × 170 px** (**20–50 KB**, JPG) — Top **115 px** for the face/photo crop and bottom **55 px** crisp white strip with your **Name** and **Photo date** (`DD-MM-YYYY`).
 - **`Signature.jpg`:** **230 × 75 px** (**10–20 KB**, JPG).
 
-> **Studio Photo Reminder:** For TNPSC applications, use a studio photograph taken after the official notification date. Apply panra notification-la size-ah verify pannunga.
+> **Studio Photo Reminder:** For TNPSC applications, use a studio photograph taken after the official notification date. Always verify exact dimensions and KB limits against the official notification you are applying for.
 
 ## Step-by-Step: Create Both Files in 1 Minute
 

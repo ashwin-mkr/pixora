@@ -8,7 +8,7 @@ import { AdPlaceholder } from "@/components/AdPlaceholder";
 import { FaqAccordion } from "@/components/FaqAccordion";
 
 export function ImageResizerTool() {
-  const { t, showToast } = useApp();
+  const { t, lang, showToast } = useApp();
   const [file, setFile] = useState<File | null>(null);
   const [imgUrl, setImgUrl] = useState<string>("");
   const [natW, setNatW] = useState(0);
@@ -166,7 +166,9 @@ export function ImageResizerTool() {
               <span>{t.tools.resizer.keepAspect}</span>
             </label>
             <p className="text-[11px] text-slate-500">
-              Aspect Ratio = Photo shape stays natural without stretching (படம் நீண்டு/நசுங்கி போகாது). DPI = Print sharpness (அச்சுத் தரம்).
+              {lang === "ta"
+                ? "Aspect Ratio = படம் நீளாமலோ நசுங்காமலோ இயல்பாக இருக்கும். DPI = அச்சுத் தரம்."
+                : "Aspect Ratio keeps photo proportions natural without stretching. DPI controls print sharpness."}
             </p>
           </div>
 
